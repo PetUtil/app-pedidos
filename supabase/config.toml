@@ -1,0 +1,14 @@
+# Configuração mínima para o Supabase local (CLI).
+# O projeto de produção usa o Supabase da empresa.
+
+project_id = "app-pedidos"
+
+[api]
+enabled = true
+
+[db]
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
