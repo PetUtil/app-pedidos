@@ -1,6 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { carregarCatalogoDemo, type ProdutoDemo } from "@/lib/demo/catalogo";
+import {
+  clonarCatalogoDemo,
+  type ProdutoDemo,
+} from "@/lib/demo/catalogo";
 import {
   CLIENTE_ALFA_ID,
   CLIENTE_BETA_ID,
@@ -19,23 +22,55 @@ import { contemBusca } from "@/lib/texto";
 import { quantidadeEhMultiplo } from "@/lib/validacoes/quantidade";
 import type {
   CarrinhoPortal,
+  EventoPedidoPortal,
   ItemCarrinhoPortal,
+  ItemPedidoPortal,
   PedidoPortal,
   ProdutoPortal,
 } from "@/lib/portal/tipos";
 
-type ItemCarrinhoLoja = {
+export type ItemCarrinhoLoja = {
   produtoId: string;
   quantidade: number;
   observacao: string;
 };
 
-type PedidoLoja = PedidoPortal & {
-  clienteId: string;
-  chaveIdempotencia: string;
+export type ItemPedidoLoja = ItemPedidoPortal & {
+  descricaoErp: string;
 };
 
-type ConviteLoja = {
+export type EventoPedidoLoja = EventoPedidoPortal & {
+  autorNome: string;
+  autorPapel: string;
+  visivelCliente: boolean;
+  detalhes: Record<string, unknown>;
+};
+
+export type PedidoLoja = {
+  id: string;
+  numero: string;
+  clienteId: string;
+  chaveIdempotencia: string;
+  status: StatusPedido;
+  enviadoEm: string;
+  observacaoGeral: string | null;
+  valorTotal: number;
+  itens: ItemPedidoLoja[];
+  motivoAjuste: string | null;
+  motivoRecusa: string | null;
+  prioridadeEntrega: string | null;
+  observacaoInterna: string | null;
+  aprovadoPor: string | null;
+  aprovadoEm: string | null;
+  liberacaoFinanceira: "nao_aplicavel" | "pendente" | "liberado" | "retido";
+  erpLancado: boolean;
+  erpReferencia: string | null;
+  erpLancadoPor: string | null;
+  erpLancadoEm: string | null;
+  eventos: EventoPedidoLoja[];
+};
+
+export type ConviteLoja = {
   token: string;
   clienteId: string;
   email: string;
@@ -43,17 +78,27 @@ type ConviteLoja = {
   usadoEm: string | null;
 };
 
-type LojaDemo = {
+export type ClienteLoja = {
+  id: string;
+  nome: string;
+  codigoErp: string;
+  email: string;
+  statusAcesso: string;
+};
+
+export type LojaDemo = {
   carrinhos: Record<string, { itens: ItemCarrinhoLoja[]; observacaoGeral: string }>;
   pedidos: PedidoLoja[];
   convites: ConviteLoja[];
   sequencia: number;
+  produtos: ProdutoDemo[];
+  precosNegociados: PrecoNegociado[];
+  clientes: ClienteLoja[];
 };
 
 const CAMINHO_LOJA = path.join(process.cwd(), ".data", "demo-loja.json");
 
-function precosNegociados(): PrecoNegociado[] {
-  const catalogo = carregarCatalogoDemo();
+function precosNegociadosIniciais(catalogo: ProdutoDemo[]): PrecoNegociado[] {
   const porRef = (referencia: string) =>
     catalogo.find((item) => item.referencia === referencia)?.id;
 
@@ -115,7 +160,18 @@ function precosNegociados(): PrecoNegociado[] {
   return lista;
 }
 
+function clientesIniciais(): ClienteLoja[] {
+  return Object.values(CLIENTES_DEMO).map((cliente) => ({
+    id: cliente.id,
+    nome: cliente.nome,
+    codigoErp: cliente.codigo === "alfa" ? "TESTE-A" : "TESTE-B",
+    email: cliente.email,
+    statusAcesso: "ativo",
+  }));
+}
+
 function lojaVazia(): LojaDemo {
+  const produtos = clonarCatalogoDemo();
   return {
     carrinhos: {},
     pedidos: [],
@@ -143,7 +199,44 @@ function lojaVazia(): LojaDemo {
       },
     ],
     sequencia: 1,
+    produtos,
+    precosNegociados: precosNegociadosIniciais(produtos),
+    clientes: clientesIniciais(),
   };
+}
+
+function completarLoja(loja: LojaDemo): LojaDemo {
+  if (!loja.produtos?.length) {
+    loja.produtos = clonarCatalogoDemo();
+  }
+  if (!loja.precosNegociados) {
+    loja.precosNegociados = precosNegociadosIniciais(loja.produtos);
+  }
+  if (!loja.clientes?.length) {
+    loja.clientes = clientesIniciais();
+  }
+  if (!loja.pedidos) {
+    loja.pedidos = [];
+  }
+  for (const pedido of loja.pedidos) {
+    pedido.motivoAjuste = pedido.motivoAjuste ?? null;
+    pedido.motivoRecusa = pedido.motivoRecusa ?? null;
+    pedido.prioridadeEntrega = pedido.prioridadeEntrega ?? null;
+    pedido.observacaoInterna = pedido.observacaoInterna ?? null;
+    pedido.aprovadoPor = pedido.aprovadoPor ?? null;
+    pedido.aprovadoEm = pedido.aprovadoEm ?? null;
+    pedido.liberacaoFinanceira = pedido.liberacaoFinanceira ?? "nao_aplicavel";
+    pedido.erpLancado = pedido.erpLancado ?? false;
+    pedido.erpReferencia = pedido.erpReferencia ?? null;
+    pedido.erpLancadoPor = pedido.erpLancadoPor ?? null;
+    pedido.erpLancadoEm = pedido.erpLancadoEm ?? null;
+    pedido.eventos = pedido.eventos ?? [];
+    pedido.itens = pedido.itens ?? [];
+    for (const item of pedido.itens) {
+      item.descricaoErp = item.descricaoErp ?? item.nomeComercial;
+    }
+  }
+  return loja;
 }
 
 type GlobalLoja = typeof globalThis & { __petUtilLojaDemo?: LojaDemo };
@@ -151,7 +244,7 @@ type GlobalLoja = typeof globalThis & { __petUtilLojaDemo?: LojaDemo };
 function lerDisco(): LojaDemo | null {
   try {
     const bruto = readFileSync(CAMINHO_LOJA, "utf8");
-    return JSON.parse(bruto) as LojaDemo;
+    return completarLoja(JSON.parse(bruto) as LojaDemo);
   } catch {
     return null;
   }
@@ -167,11 +260,15 @@ export function obterLojaDemo(): LojaDemo {
   if (!globalLoja.__petUtilLojaDemo) {
     globalLoja.__petUtilLojaDemo = lerDisco() ?? lojaVazia();
   }
-  return globalLoja.__petUtilLojaDemo;
+  return completarLoja(globalLoja.__petUtilLojaDemo);
+}
+
+export function persistirLojaDemo() {
+  gravarDisco(obterLojaDemo());
 }
 
 function persistir() {
-  gravarDisco(obterLojaDemo());
+  persistirLojaDemo();
 }
 
 export function reiniciarLojaDemo() {
@@ -180,8 +277,16 @@ export function reiniciarLojaDemo() {
   persistir();
 }
 
+export function catalogoDemoAtual(): ProdutoDemo[] {
+  return obterLojaDemo().produtos;
+}
+
 function produtoPorId(produtoId: string): ProdutoDemo | undefined {
-  return carregarCatalogoDemo().find((item) => item.id === produtoId);
+  return catalogoDemoAtual().find((item) => item.id === produtoId);
+}
+
+export function precosNegociadosDemo(): PrecoNegociado[] {
+  return obterLojaDemo().precosNegociados;
 }
 
 function paraPortal(produto: ProdutoDemo, clienteId: string): ProdutoPortal {
@@ -189,7 +294,7 @@ function paraPortal(produto: ProdutoDemo, clienteId: string): ProdutoPortal {
     clienteId,
     produtoId: produto.id,
     precoBalcao: produto.precoBalcao,
-    precosNegociados: precosNegociados(),
+    precosNegociados: precosNegociadosDemo(),
   });
 
   return {
@@ -213,8 +318,8 @@ export function listarCatalogoDemo(params: {
   busca?: string;
   categoria?: string;
 }): ProdutoPortal[] {
-  return carregarCatalogoDemo()
-    .filter((item) => item.publicado)
+  return catalogoDemoAtual()
+    .filter((item) => item.publicado && item.vendavel)
     .filter((item) =>
       params.categoria ? item.categoria === params.categoria : true,
     )
@@ -230,7 +335,7 @@ export function listarCatalogoDemo(params: {
 }
 
 export function listarPrecosNegociadosDemo(clienteId: string): PrecoNegociado[] {
-  return precosNegociados().filter((item) => item.clienteId === clienteId);
+  return precosNegociadosDemo().filter((item) => item.clienteId === clienteId);
 }
 
 function carrinhoDoCliente(clienteId: string) {
@@ -247,7 +352,7 @@ function montarCarrinho(clienteId: string): CarrinhoPortal {
 
   for (const item of atual.itens) {
     const produto = produtoPorId(item.produtoId);
-    if (!produto || !produto.publicado) {
+    if (!produto || !produto.publicado || !produto.vendavel) {
       continue;
     }
     const portal = paraPortal(produto, clienteId);
@@ -293,7 +398,7 @@ export function atualizarItemCarrinhoDemo(params: {
   observacao?: string;
 }): CarrinhoPortal {
   const produto = produtoPorId(params.produtoId);
-  if (!produto || !produto.publicado) {
+  if (!produto || !produto.publicado || !produto.vendavel) {
     throw new Error("Produto indisponível.");
   }
   if (!Number.isInteger(params.quantidade) || params.quantidade <= 0) {
@@ -330,6 +435,101 @@ export function removerItemCarrinhoDemo(clienteId: string, produtoId: string) {
   return montarCarrinho(clienteId);
 }
 
+function novoEvento(params: {
+  tipo: string;
+  deStatus: string | null;
+  paraStatus: string | null;
+  autorNome: string;
+  autorPapel: string;
+  motivo?: string | null;
+  visivelCliente: boolean;
+  detalhes?: Record<string, unknown>;
+}): EventoPedidoLoja {
+  return {
+    id: crypto.randomUUID(),
+    tipo: params.tipo,
+    deStatus: params.deStatus,
+    paraStatus: params.paraStatus,
+    motivo: params.motivo ?? null,
+    criadoEm: new Date().toISOString(),
+    autorNome: params.autorNome,
+    autorPapel: params.autorPapel,
+    visivelCliente: params.visivelCliente,
+    detalhes: params.detalhes ?? {},
+  };
+}
+
+function montarItensPedido(
+  clienteId: string,
+  itens: Array<{
+    produtoId: string;
+    quantidade: number;
+    observacao?: string | null;
+  }>,
+): ItemPedidoLoja[] {
+  return itens.map((item) => {
+    const produto = produtoPorId(item.produtoId);
+    if (!produto || !produto.publicado || !produto.vendavel) {
+      throw new Error("Há produto indisponível no pedido.");
+    }
+    if (!Number.isInteger(item.quantidade) || item.quantidade <= 0) {
+      throw new Error("A quantidade deve ser um número inteiro maior que zero.");
+    }
+    if (!quantidadeEhMultiplo(item.quantidade, produto.multiploMinimo)) {
+      throw new Error(
+        `A quantidade de ${produto.nomeComercial} precisa ser múltiplo de ${produto.multiploMinimo}.`,
+      );
+    }
+    const portal = paraPortal(produto, clienteId);
+    return {
+      produtoId: produto.id,
+      referencia: produto.referencia,
+      nomeComercial: produto.nomeComercial,
+      descricaoErp: produto.descricaoErp,
+      unidade: produto.unidade,
+      quantidade: item.quantidade,
+      observacao: item.observacao?.trim() || null,
+      precoUnitarioAplicado: portal.precoAplicado,
+      origemPreco: portal.origemPreco,
+      subtotal: calcularSubtotal(portal.precoAplicado, item.quantidade),
+    };
+  });
+}
+
+function paraPortalPedido(pedido: PedidoLoja): PedidoPortal {
+  return {
+    id: pedido.id,
+    numero: pedido.numero,
+    status: pedido.status,
+    enviadoEm: pedido.enviadoEm,
+    observacaoGeral: pedido.observacaoGeral,
+    valorTotal: pedido.valorTotal,
+    motivoAjuste: pedido.motivoAjuste,
+    motivoRecusa: pedido.motivoRecusa,
+    eventos: pedido.eventos
+      .filter((evento) => evento.visivelCliente)
+      .map((evento) => ({
+        id: evento.id,
+        tipo: evento.tipo,
+        deStatus: evento.deStatus,
+        paraStatus: evento.paraStatus,
+        motivo: evento.motivo,
+        criadoEm: evento.criadoEm,
+      })),
+    itens: pedido.itens.map((item) => ({
+      produtoId: item.produtoId,
+      referencia: item.referencia,
+      nomeComercial: item.nomeComercial,
+      unidade: item.unidade,
+      quantidade: item.quantidade,
+      observacao: item.observacao,
+      precoUnitarioAplicado: item.precoUnitarioAplicado,
+      origemPreco: item.origemPreco,
+      subtotal: item.subtotal,
+    })),
+  };
+}
+
 export function enviarPedidoDemo(params: {
   clienteId: string;
   chaveIdempotencia: string;
@@ -343,7 +543,7 @@ export function enviarPedidoDemo(params: {
     if (existente.clienteId !== params.clienteId) {
       throw new Error("Pedido não encontrado.");
     }
-    return existente;
+    return paraPortalPedido(existente);
   }
 
   const carrinho = montarCarrinho(params.clienteId);
@@ -353,6 +553,7 @@ export function enviarPedidoDemo(params: {
 
   const numero = `PED-${String(loja.sequencia).padStart(4, "0")}`;
   loja.sequencia += 1;
+  const cliente = clientePorId(params.clienteId);
 
   const pedido: PedidoLoja = {
     id: crypto.randomUUID(),
@@ -363,37 +564,54 @@ export function enviarPedidoDemo(params: {
     enviadoEm: new Date().toISOString(),
     observacaoGeral: params.observacaoGeral?.trim() || carrinho.observacaoGeral || null,
     valorTotal: carrinho.total,
-    itens: carrinho.itens.map((item) => ({
-      produtoId: item.produtoId,
-      referencia: item.referencia,
-      nomeComercial: item.nomeComercial,
-      unidade: item.unidade,
-      quantidade: item.quantidade,
-      observacao: item.observacao || null,
-      precoUnitarioAplicado: item.precoUnitario,
-      origemPreco: item.origemPreco,
-      subtotal: item.subtotal,
-    })),
+    itens: carrinho.itens.map((item) => {
+      const produto = produtoPorId(item.produtoId);
+      return {
+        produtoId: item.produtoId,
+        referencia: item.referencia,
+        nomeComercial: item.nomeComercial,
+        descricaoErp: produto?.descricaoErp ?? item.nomeComercial,
+        unidade: item.unidade,
+        quantidade: item.quantidade,
+        observacao: item.observacao || null,
+        precoUnitarioAplicado: item.precoUnitario,
+        origemPreco: item.origemPreco,
+        subtotal: item.subtotal,
+      };
+    }),
+    motivoAjuste: null,
+    motivoRecusa: null,
+    prioridadeEntrega: null,
+    observacaoInterna: null,
+    aprovadoPor: null,
+    aprovadoEm: null,
+    liberacaoFinanceira: "nao_aplicavel",
+    erpLancado: false,
+    erpReferencia: null,
+    erpLancadoPor: null,
+    erpLancadoEm: null,
+    eventos: [
+      novoEvento({
+        tipo: "envio",
+        deStatus: "rascunho",
+        paraStatus: "enviado",
+        autorNome: cliente?.nome ?? "Cliente",
+        autorPapel: "cliente",
+        visivelCliente: true,
+      }),
+    ],
   };
 
   loja.pedidos.unshift(pedido);
   loja.carrinhos[params.clienteId] = { itens: [], observacaoGeral: "" };
   persistir();
-  return pedido;
+  return paraPortalPedido(pedido);
 }
 
 export function listarPedidosDemo(clienteId: string): PedidoPortal[] {
   return obterLojaDemo()
     .pedidos.filter((pedido) => pedido.clienteId === clienteId)
-    .map((pedido) => ({
-      id: pedido.id,
-      numero: pedido.numero,
-      status: pedido.status,
-      enviadoEm: pedido.enviadoEm,
-      observacaoGeral: pedido.observacaoGeral,
-      valorTotal: pedido.valorTotal,
-      itens: pedido.itens,
-    }));
+    .map(paraPortalPedido);
 }
 
 export function obterPedidoDemo(
@@ -404,7 +622,52 @@ export function obterPedidoDemo(
   if (!pedido || pedido.clienteId !== clienteId) {
     return null;
   }
-  return pedido;
+  return paraPortalPedido(pedido);
+}
+
+export function obterPedidoLoja(pedidoId: string): PedidoLoja | null {
+  return obterLojaDemo().pedidos.find((item) => item.id === pedidoId) ?? null;
+}
+
+export function reenviarPedidoAjustadoDemo(params: {
+  clienteId: string;
+  pedidoId: string;
+  observacaoGeral?: string;
+  itens: Array<{ produtoId: string; quantidade: number; observacao?: string | null }>;
+}): PedidoPortal {
+  const pedido = obterPedidoLoja(params.pedidoId);
+  if (!pedido || pedido.clienteId !== params.clienteId) {
+    throw new Error("Pedido não encontrado.");
+  }
+  if (pedido.status !== "ajuste_solicitado") {
+    throw new Error("Só é possível reenviar um pedido com ajuste solicitado.");
+  }
+  if (params.itens.length === 0) {
+    throw new Error("Inclua pelo menos um produto no pedido.");
+  }
+
+  const itens = montarItensPedido(params.clienteId, params.itens);
+  const deStatus = pedido.status;
+  pedido.itens = itens;
+  pedido.valorTotal = calcularTotal(itens);
+  pedido.observacaoGeral = params.observacaoGeral?.trim() || pedido.observacaoGeral;
+  pedido.status = "enviado";
+  pedido.enviadoEm = new Date().toISOString();
+  pedido.motivoAjuste = null;
+  const cliente = clientePorId(params.clienteId);
+  pedido.eventos.push(
+    novoEvento({
+      tipo: "reenvio",
+      deStatus,
+      paraStatus: "enviado",
+      autorNome: cliente?.nome ?? "Cliente",
+      autorPapel: "cliente",
+      motivo: "Cliente reenviou o pedido após o ajuste.",
+      visivelCliente: true,
+    }),
+  );
+  persistir();
+  return paraPortalPedido(pedido);
 }
 
 export function repetirPedidoDemo(params: {
@@ -425,7 +688,7 @@ export function repetirPedidoDemo(params: {
   const indisponiveis: string[] = [];
   for (const item of pedido.itens) {
     const produto = produtoPorId(item.produtoId);
-    if (!produto || !produto.publicado) {
+    if (!produto || !produto.publicado || !produto.vendavel) {
       indisponiveis.push(item.nomeComercial);
       continue;
     }
@@ -452,7 +715,9 @@ export function obterConviteDemo(token: string) {
   if (!convite) {
     return null;
   }
-  const cliente = clientePorId(convite.clienteId);
+  const cliente =
+    obterLojaDemo().clientes.find((item) => item.id === convite.clienteId) ??
+    clientePorId(convite.clienteId);
   return {
     token: convite.token,
     clienteNome: cliente?.nome ?? "Cliente",
@@ -503,4 +768,5 @@ export function autenticarDemo(email: string, senha: string) {
   return cliente;
 }
 
+export { novoEvento, montarItensPedido, paraPortalPedido };
 export type { OrigemPreco, StatusPedido };

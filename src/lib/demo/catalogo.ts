@@ -5,6 +5,12 @@ import { importarProdutosDePlanilha } from "@/lib/importacao";
 import { arredondarMoeda } from "@/lib/moeda";
 import { normalizarTexto } from "@/lib/texto";
 
+export type StatusSaneamento =
+  | "pendente"
+  | "em_revisao"
+  | "saneado"
+  | "nao_vendavel";
+
 export type ProdutoDemo = {
   id: string;
   referencia: string;
@@ -18,6 +24,8 @@ export type ProdutoDemo = {
   fotoPath: string | null;
   precoBalcao: number;
   publicado: boolean;
+  vendavel: boolean;
+  statusSaneamento: StatusSaneamento;
 };
 
 function categoriaDe(descricao: string): string {
@@ -98,9 +106,15 @@ export function carregarCatalogoDemo(): ProdutoDemo[] {
             ? 54.9
             : precoBalcaoFicticio(item.referencia),
     publicado: true,
+    vendavel: true,
+    statusSaneamento: "saneado" as const,
   }));
 
   return cache;
+}
+
+export function clonarCatalogoDemo(): ProdutoDemo[] {
+  return carregarCatalogoDemo().map((item) => ({ ...item }));
 }
 
 export function categoriasDemo(): string[] {

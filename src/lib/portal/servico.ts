@@ -13,6 +13,7 @@ import {
   obterPedidoDemo,
   removerItemCarrinhoDemo,
   repetirPedidoDemo,
+  reenviarPedidoAjustadoDemo,
 } from "@/lib/demo/loja";
 import { clientePorCodigo } from "@/lib/demo/ids";
 import type {
@@ -315,7 +316,7 @@ export async function obterPedido(
   const supabase = await criarClienteServidor();
   const { data: pedido } = await supabase
     .from("pedidos")
-    .select("id, numero, status, enviado_em, observacao_geral, valor_total, cliente_id")
+    .select("id, numero, status, enviado_em, observacao_geral, valor_total, cliente_id, motivo_ajuste, motivo_recusa")
     .eq("id", pedidoId)
     .maybeSingle();
 
@@ -331,6 +332,13 @@ export async function obterPedido(
     .eq("pedido_id", pedido.id)
     .order("ordem");
 
+  const { data: eventos } = await supabase
+    .from("pedido_eventos")
+    .select("id, tipo, de_status, para_status, motivo, criado_em")
+    .eq("pedido_id", pedido.id)
+    .eq("visivel_cliente", true)
+    .order("criado_em");
+
   return {
     id: pedido.id,
     numero: pedido.numero ?? "",
@@ -338,6 +346,16 @@ export async function obterPedido(
     enviadoEm: pedido.enviado_em ?? "",
     observacaoGeral: pedido.observacao_geral,
     valorTotal: Number(pedido.valor_total ?? 0),
+    motivoAjuste: pedido.motivo_ajuste,
+    motivoRecusa: pedido.motivo_recusa,
+    eventos: (eventos ?? []).map((evento) => ({
+      id: evento.id,
+      tipo: evento.tipo,
+      deStatus: evento.de_status,
+      paraStatus: evento.para_status,
+      motivo: evento.motivo,
+      criadoEm: evento.criado_em,
+    })),
     itens: (itens ?? []).map((item) => ({
       produtoId: item.produto_id,
       referencia: item.referencia_copia,
@@ -352,6 +370,86 @@ export async function obterPedido(
       subtotal: Number(item.subtotal ?? 0),
     })),
   };
+}
+
+export async function reenviarPedidoAjustado(
+  sessao: SessaoPortal | null,
+  pedidoId: string,
+  params: {
+    observacaoGeral?: string;
+    itens: Array<{ produtoId: string; quantidade: number; observacao?: string | null }>;
+  },
+): Promise<PedidoPortal> {
+  const atual = exigirSessao(sessao);
+  if (atual.modo === "demo" || modoDemoAtivo()) {
+    return reenviarPedidoAjustadoDemo({
+      clienteId: atual.clienteId,
+      pedidoId,
+      observacaoGeral: params.observacaoGeral,
+      itens: params.itens,
+    });
+  }
+
+  const pedido = await obterPedido(atual, pedidoId);
+  if (!pedido) {
+    throw new Error("Pedido não encontrado.");
+  }
+  if (pedido.status !== "ajuste_solicitado") {
+    throw new Error("Só é possível reenviar um pedido com ajuste solicitado.");
+  }
+
+  const supabase = await criarClienteServidor();
+  await supabase.from("pedido_itens").delete().eq("pedido_id", pedidoId);
+
+  let ordem = 0;
+  let total = 0;
+  for (const item of params.itens) {
+    const catalogo = await listarCatalogo(atual, {});
+    const produto = catalogo.find((linha) => linha.id === item.produtoId);
+    if (!produto) {
+      throw new Error("Há produto indisponível no pedido.");
+    }
+    if (!quantidadeEhMultiplo(item.quantidade, produto.multiploMinimo)) {
+      throw new Error(`A quantidade precisa ser múltiplo de ${produto.multiploMinimo}.`);
+    }
+    ordem += 1;
+    const subtotal = Math.round(produto.precoAplicado * item.quantidade * 100) / 100;
+    total += subtotal;
+    await supabase.from("pedido_itens").insert({
+      pedido_id: pedidoId,
+      ordem,
+      produto_id: produto.id,
+      referencia_copia: produto.referencia,
+      descricao_erp_copia: produto.nomeComercial,
+      nome_comercial_copia: produto.nomeComercial,
+      unidade_copia: produto.unidade,
+      quantidade: item.quantidade,
+      observacao: item.observacao ?? null,
+      preco_unitario_aplicado: produto.precoAplicado,
+      origem_preco: produto.origemPreco,
+      subtotal,
+    });
+  }
+
+  const { error } = await supabase
+    .from("pedidos")
+    .update({
+      status: "enviado",
+      observacao_geral: params.observacaoGeral ?? pedido.observacaoGeral,
+      valor_total: Math.round(total * 100) / 100,
+      motivo_ajuste: null,
+      enviado_em: new Date().toISOString(),
+    })
+    .eq("id", pedidoId);
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const atualizado = await obterPedido(atual, pedidoId);
+  if (!atualizado) {
+    throw new Error("Pedido reenviado, mas não foi possível abrir o detalhe.");
+  }
+  return atualizado;
 }
 
 export async function repetirPedido(

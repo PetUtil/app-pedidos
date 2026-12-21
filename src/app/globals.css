@@ -71,3 +71,18 @@ body {
   font-size: 1rem;
   text-align: center;
 }
+
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .ficha-erp {
+    box-shadow: none;
+    padding: 0;
+  }
+}

@@ -57,6 +57,15 @@ export type ItemPedidoPortal = {
   subtotal: number;
 };
 
+export type EventoPedidoPortal = {
+  id: string;
+  tipo: string;
+  deStatus: string | null;
+  paraStatus: string | null;
+  motivo: string | null;
+  criadoEm: string;
+};
+
 export type PedidoPortal = {
   id: string;
   numero: string;
@@ -65,6 +74,9 @@ export type PedidoPortal = {
   observacaoGeral: string | null;
   valorTotal: number;
   itens: ItemPedidoPortal[];
+  motivoAjuste?: string | null;
+  motivoRecusa?: string | null;
+  eventos?: EventoPedidoPortal[];
 };
 
 export type ConvitePortal = {

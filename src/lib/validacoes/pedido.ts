@@ -10,7 +10,7 @@ export const papelSchema = z.enum(PAPEIS);
 export const pedidoItemEnvioSchema = z.object({
   produtoId: uuidSchema,
   quantidade: quantidadeSchema,
-  observacao: textoOpcional(300),
+  observacao: textoOpcional(300).nullable(),
 });
 
 export const pedidoEnvioSchema = z.object({
@@ -26,9 +26,15 @@ export const pedidoEnvioSchema = z.object({
     .min(1, "Inclua pelo menos um produto no pedido."),
 });
 
+export const PRIORIDADES_ENTREGA = ["normal", "alta", "urgente"] as const;
+
 export const pedidoAprovacaoSchema = z.object({
-  pedidoId: uuidSchema,
-  prioridadeEntrega: textoOpcional(80),
+  pedidoId: uuidSchema.optional(),
+  prioridadeEntrega: z.enum(PRIORIDADES_ENTREGA, {
+    error: "Escolha a prioridade de entrega: normal, alta ou urgente.",
+  }),
+  observacaoInterna: textoOpcional(500),
+  aguardarLiberacaoFinanceira: z.boolean().optional().default(false),
 });
 
 export const pedidoAjusteSchema = z.object({
@@ -50,8 +56,15 @@ export const pedidoRecusaSchema = z.object({
 });
 
 export const pedidoLancamentoErpSchema = z.object({
-  pedidoId: uuidSchema,
+  pedidoId: uuidSchema.optional(),
   referenciaErp: textoOpcional(40),
+});
+
+export const pedidoReenvioAjusteSchema = z.object({
+  observacaoGeral: textoOpcional(1000),
+  itens: z
+    .array(pedidoItemEnvioSchema)
+    .min(1, "Inclua pelo menos um produto no pedido."),
 });
 
 export const transicaoPedidoSchema = z.object({
