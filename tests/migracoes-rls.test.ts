@@ -77,6 +77,9 @@ describe("migrações: estrutura do banco", () => {
     expect(sql).toContain("valor_total numeric(12,2)");
     expect(sql).toContain("catalogo_do_cliente");
     expect(sql).toContain("enviar_pedido_portal");
+    expect(sql).toContain("aprovar_pedido_painel");
+    expect(sql).toContain("marcar_lancado_erp_painel");
+    expect(sql).toContain("observacao_interna");
   });
 
   it("prepara lançamento manual no ERP e liberação financeira opcional", () => {

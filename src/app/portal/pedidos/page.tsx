@@ -63,6 +63,11 @@ export default function PaginaPedidos() {
             <p className="mt-2 text-sm text-stone-600">
               {pedido.itens.length} itens · {formatarMoedaCliente(pedido.valorTotal)}
             </p>
+            {pedido.status === "ajuste_solicitado" ? (
+              <p className="mt-2 text-sm text-amber-800">
+                A Pet Util pediu um ajuste. Abra o detalhe para corrigir e reenviar.
+              </p>
+            ) : null}
             <div className="mt-3 flex gap-2">
               <Link href={`/portal/pedidos/${pedido.id}`} className="botao-secundario flex-1">
                 Ver detalhe

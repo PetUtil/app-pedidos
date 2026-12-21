@@ -5,7 +5,7 @@ Sistema com duas áreas no mesmo projeto:
 - `/portal`: área do cliente B2B (acesso somente por convite)
 - `/painel`: área interna da equipe
 
-Esta entrega é a **Parte 2**: preços por cliente, importação de planilhas e portal completo.
+Esta entrega é a **Parte 3**: fila e validação do Karlen, ficha para lançamento manual no ERP e gestão de catálogo, preços e convites.
 
 Todo pedido nasce no portal. Não há WhatsApp, canal secundário nem integração com o ERP Ferrari. O lançamento no ERP continua manual, fora do app.
 
@@ -32,11 +32,11 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Abra [http://localhost:3000/portal/entrar](http://localhost:3000/portal/entrar).
+Abra [http://localhost:3000/portal/entrar](http://localhost:3000/portal/entrar) para o cliente e [http://localhost:3000/painel](http://localhost:3000/painel) para a equipe.
 
-Sem chaves reais do Supabase, o portal entra em **modo de demonstração** com o banner “Ambiente de teste — dados fictícios”. Dá para alternar entre **Cliente Fictício Alfa Ltda** e **Cliente Fictício Beta ME** e conferir que cada um vê só os próprios preços e pedidos.
+Sem chaves reais do Supabase, o sistema entra em **modo de demonstração** com o banner “Ambiente de teste — dados fictícios”. O pedido enviado no portal aparece na hora na fila do painel. No painel, o banner troca o papel entre **dono (Karlen)** e **financeiro (Remerson)**.
 
-Contas de teste:
+Contas de teste do portal:
 
 - `contato.alfa@exemplo.teste` / `Teste@1234`
 - `contato.beta@exemplo.teste` / `Teste@1234`
@@ -62,6 +62,7 @@ Contas de teste:
    - `20261221180100_funcoes_rls.sql`
    - `20261221180200_politicas_rls.sql`
    - `20261221190000_precos_rls.sql`
+   - `20261221200000_painel_parte3.sql`
 4. Se quiser dados de teste, execute `supabase/seed.sql`. São só nomes e preços fictícios.
 
 Com a CLI do Supabase, no diretório do projeto:
@@ -72,7 +73,7 @@ npx supabase db reset
 
 ## Importação de planilhas
 
-O módulo `src/lib/importacao/` lê CSV, `.xlsx` e `.xls` no formato da pasta Financeiro:
+O módulo `src/lib/importacao/` lê CSV, `.xlsx` e `.xls` no formato da pasta Financeiro. No painel, a tela `/painel/catalogo` usa esse importador.
 
 - Produtos: `Produto` ou `Referencia`, `Descrição`/`Descricao`, `Unidade`, e opcionalmente `Preço de venda (R$)`. Estoque e custo não vão para o portal.
 - Clientes: aceita linha de título acima do cabeçalho, como no “Relatório de Cliente”. CPF/CNPJ, endereço, telefone e e-mail são ignorados no MVP.

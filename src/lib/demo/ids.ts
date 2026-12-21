@@ -5,6 +5,34 @@ export const PERFIL_ALFA_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01";
 export const PERFIL_BETA_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02";
 
 export const COOKIE_DEMO = "petutil_portal_demo";
+export const COOKIE_PAINEL_DEMO = "petutil_painel_demo";
+
+export const PERFIL_DONO_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb01";
+export const PERFIL_FINANCEIRO_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb02";
+
+export type PapelPainelDemo = "dono" | "financeiro";
+
+export const USUARIOS_PAINEL_DEMO = {
+  dono: {
+    papel: "dono" as const,
+    id: PERFIL_DONO_ID,
+    nome: "Karlen (teste)",
+    email: "karlen.teste@exemplo.teste",
+  },
+  financeiro: {
+    papel: "financeiro" as const,
+    id: PERFIL_FINANCEIRO_ID,
+    nome: "Remerson (teste)",
+    email: "remerson.teste@exemplo.teste",
+  },
+};
+
+export function usuarioPainelPorPapel(papel: string) {
+  if (papel === "dono" || papel === "financeiro") {
+    return USUARIOS_PAINEL_DEMO[papel];
+  }
+  return null;
+}
 
 export type ClienteDemoCodigo = "alfa" | "beta";
 
