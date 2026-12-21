@@ -42,10 +42,11 @@ insert into public.categorias (id, nome, ordem, ativa) values
 
 -- Produtos de exemplo no formato do ERP (Referencia, Descricao, Unidade).
 -- Nomes comerciais fictícios. Alguns publicados, outros ainda em saneamento.
+-- preco_balcao é fictício e deve ser substituído quando a tabela real chegar.
 insert into public.produtos (
   id, referencia, descricao_erp, descricao_normalizada, nome_comercial,
   descricao_cliente, categoria_id, cor, unidade, multiplo_minimo,
-  ativo, vendavel, publicado, status_saneamento
+  ativo, vendavel, publicado, status_saneamento, preco_balcao
 ) values
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001',
@@ -58,7 +59,8 @@ insert into public.produtos (
     'branco',
     'UNIDADE',
     1,
-    true, true, true, 'saneado'
+    true, true, true, 'saneado',
+    189.90
   ),
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb002',
@@ -71,7 +73,8 @@ insert into public.produtos (
     'branco',
     'UNIDADE',
     1,
-    true, true, true, 'saneado'
+    true, true, true, 'saneado',
+    49.90
   ),
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb003',
@@ -84,7 +87,8 @@ insert into public.produtos (
     'preto',
     'UNIDADE',
     5,
-    true, true, true, 'saneado'
+    true, true, true, 'saneado',
+    54.90
   ),
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb004',
@@ -97,7 +101,8 @@ insert into public.produtos (
     'preto',
     'UNIDADE',
     1,
-    true, true, false, 'pendente'
+    true, true, false, 'pendente',
+    320.00
   ),
   (
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb005',
@@ -110,5 +115,41 @@ insert into public.produtos (
     null,
     'UNIDADE',
     1,
-    true, false, false, 'nao_vendavel'
+    true, false, false, 'nao_vendavel',
+    null
+  );
+
+-- Preços negociados fictícios e distintos para as duas empresas de teste.
+-- Alfa: desconto no expansivo médio e no varal mini branco.
+-- Beta: desconto no expansivo médio (valor diferente) e no varal mini preto.
+insert into public.precos_cliente (
+  id, cliente_id, produto_id, preco_negociado, ativo
+) values
+  (
+    'cccccccc-cccc-4ccc-8ccc-ccccccccc001',
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001',
+    169.90,
+    true
+  ),
+  (
+    'cccccccc-cccc-4ccc-8ccc-ccccccccc002',
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb002',
+    42.50,
+    true
+  ),
+  (
+    'cccccccc-cccc-4ccc-8ccc-ccccccccc003',
+    '22222222-2222-4222-8222-222222222222',
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001',
+    179.90,
+    true
+  ),
+  (
+    'cccccccc-cccc-4ccc-8ccc-ccccccccc004',
+    '22222222-2222-4222-8222-222222222222',
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb003',
+    47.00,
+    true
   );

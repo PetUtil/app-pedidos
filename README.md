@@ -5,9 +5,18 @@ Sistema com duas áreas no mesmo projeto:
 - `/portal`: área do cliente B2B (acesso somente por convite)
 - `/painel`: área interna da equipe
 
-Esta entrega é a **Parte 1**: base do projeto, banco de dados e regras de segurança (RLS). As telas completas entram nas próximas partes.
+Esta entrega é a **Parte 2**: preços por cliente, importação de planilhas e portal completo.
 
 Todo pedido nasce no portal. Não há WhatsApp, canal secundário nem integração com o ERP Ferrari. O lançamento no ERP continua manual, fora do app.
+
+## Regras de preço (decidido em 21/12/2026)
+
+- Cada produto tem um **preço de balcão**.
+- Cada cliente pode ter um **preço negociado** por produto, definido pelo Karlen. O negociado prevalece.
+- No portal, o cliente vê o próprio preço, o subtotal por item e o total do pedido.
+- Um cliente nunca vê preço negociado nem pedido de outro cliente.
+- Estoque continua oculto.
+- Enquanto a tabela real não chega, o seed e o modo de teste usam **valores fictícios**.
 
 ## Requisitos
 
@@ -23,9 +32,15 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000). A página inicial leva ao portal e ao painel.
+Abra [http://localhost:3000/portal/entrar](http://localhost:3000/portal/entrar).
 
-Enquanto as chaves do Supabase não estiverem preenchidas, as páginas mínimas sobem mesmo assim. A conexão real entra nas próximas partes.
+Sem chaves reais do Supabase, o portal entra em **modo de demonstração** com o banner “Ambiente de teste — dados fictícios”. Dá para alternar entre **Cliente Fictício Alfa Ltda** e **Cliente Fictício Beta ME** e conferir que cada um vê só os próprios preços e pedidos.
+
+Contas de teste:
+
+- `contato.alfa@exemplo.teste` / `Teste@1234`
+- `contato.beta@exemplo.teste` / `Teste@1234`
+- Convite válido de demonstração: `/portal/convite/demo-convite-valido`
 
 ## Scripts
 
@@ -36,7 +51,7 @@ Enquanto as chaves do Supabase não estiverem preenchidas, as páginas mínimas 
 | `npm run typecheck` | Confere os tipos TypeScript |
 | `npm run lint` | Roda o lint |
 | `npm test` | Roda os testes unitários (Vitest) |
-| `npm run test:e2e` | Roda o Playwright (fluxos completos nas próximas partes) |
+| `npm run test:e2e` | Roda o Playwright |
 
 ## Como aplicar as migrações no Supabase
 
@@ -46,7 +61,8 @@ Enquanto as chaves do Supabase não estiverem preenchidas, as páginas mínimas 
    - `20261221180000_esquema_inicial.sql`
    - `20261221180100_funcoes_rls.sql`
    - `20261221180200_politicas_rls.sql`
-4. Se quiser dados de teste, execute `supabase/seed.sql`. São só nomes fictícios.
+   - `20261221190000_precos_rls.sql`
+4. Se quiser dados de teste, execute `supabase/seed.sql`. São só nomes e preços fictícios.
 
 Com a CLI do Supabase, no diretório do projeto:
 
@@ -54,7 +70,14 @@ Com a CLI do Supabase, no diretório do projeto:
 npx supabase db reset
 ```
 
-Isso aplica as migrações e o seed no banco local da CLI.
+## Importação de planilhas
+
+O módulo `src/lib/importacao/` lê CSV, `.xlsx` e `.xls` no formato da pasta Financeiro:
+
+- Produtos: `Produto` ou `Referencia`, `Descrição`/`Descricao`, `Unidade`, e opcionalmente `Preço de venda (R$)`. Estoque e custo não vão para o portal.
+- Clientes: aceita linha de título acima do cabeçalho, como no “Relatório de Cliente”. CPF/CNPJ, endereço, telefone e e-mail são ignorados no MVP.
+
+A lista de produtos de referência está em `dados/produtos-erp-drive-limpo.csv`.
 
 ## Variáveis de ambiente
 
@@ -63,7 +86,8 @@ Use `.env.example` como modelo. Nunca commite chave real.
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY` (somente no servidor)
+- `PORTAL_MODO_DEMO=true` para forçar o ambiente de teste
 
-## Documentação da Parte 1
+## Documentação
 
-O resumo para aprovação do dono está em [`docs/parte-1-arquitetura-banco-rls.md`](docs/parte-1-arquitetura-banco-rls.md).
+- Parte 1: [`docs/parte-1-arquitetura-banco-rls.md`](docs/parte-1-arquitetura-banco-rls.md)

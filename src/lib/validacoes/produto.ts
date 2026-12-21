@@ -26,7 +26,7 @@ export const produtoPublicacaoSchema = produtoSaneamentoSchema
     }),
   });
 
-/** Campos que o portal pode receber. Sem preço e sem estoque. */
+/** Campos que o portal pode receber. Sem estoque e sem custo. */
 export const produtoPortalSchema = z.object({
   id: uuidSchema,
   referencia: z.string(),
@@ -37,4 +37,7 @@ export const produtoPortalSchema = z.object({
   unidade: z.string(),
   multiploMinimo: z.number().int().min(1),
   fotoPath: z.string().nullable(),
+  precoAplicado: z.number().nonnegative(),
+  origemPreco: z.enum(["negociado", "balcao"]),
+  precoBalcao: z.number().nonnegative().nullable(),
 });

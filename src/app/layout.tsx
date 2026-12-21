@@ -17,7 +17,11 @@ export const metadata: Metadata = {
   description: "Portal de pedidos do cliente e painel interno da Pet Util",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="pt-BR"

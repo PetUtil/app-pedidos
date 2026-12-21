@@ -27,6 +27,7 @@ const tabelas = [
   "cargas",
   "romaneios",
   "romaneio_itens",
+  "precos_cliente",
 ];
 
 describe("migrações: estrutura do banco", () => {
@@ -56,7 +57,7 @@ describe("migrações: estrutura do banco", () => {
     }
   });
 
-  it("não inclui preço, estoque, WhatsApp nem canal secundário", () => {
+  it("não inclui estoque, WhatsApp nem canal secundário", () => {
     const texto = `${sql}\n${seed}`.toLowerCase();
     expect(texto).not.toContain("whatsapp");
     expect(sql.toLowerCase()).not.toContain("create table public.pedido_entrada");
@@ -64,6 +65,18 @@ describe("migrações: estrutura do banco", () => {
     expect(texto).not.toContain("sinonimo");
     expect(sql.toLowerCase()).not.toMatch(/preco_(venda|custo|tabela)/);
     expect(sql.toLowerCase()).not.toMatch(/^\s*estoque\s+/m);
+  });
+
+  it("adiciona preço de balcão, preço negociado e snapshot financeiro", () => {
+    expect(sql).toContain("preco_balcao numeric(12,2)");
+    expect(sql).toContain("create table public.precos_cliente");
+    expect(sql).toContain("preco_negociado numeric(12,2)");
+    expect(sql).toContain("unique (cliente_id, produto_id)");
+    expect(sql).toContain("preco_unitario_aplicado numeric(12,2)");
+    expect(sql).toContain("origem_preco text");
+    expect(sql).toContain("valor_total numeric(12,2)");
+    expect(sql).toContain("catalogo_do_cliente");
+    expect(sql).toContain("enviar_pedido_portal");
   });
 
   it("prepara lançamento manual no ERP e liberação financeira opcional", () => {
@@ -102,6 +115,14 @@ describe("migrações: RLS e isolamento", () => {
     expect(sql).toContain("produtos_ler_interno");
     expect(sql).toContain("convites_gestao");
   });
+
+  it("isola preço negociado pela empresa do cliente", () => {
+    expect(sql).toContain("alter table public.precos_cliente enable row level security");
+    expect(sql).toContain("precos_cliente_ler_proprio");
+    expect(sql).toContain("cliente_id = public.cliente_do_usuario()");
+    expect(sql).toContain("precos_cliente_gestao");
+    expect(sql).toContain("tem_papel(array['dono', 'financeiro', 'equipe'])");
+  });
 });
 
 describe("seed fictício", () => {
@@ -109,6 +130,9 @@ describe("seed fictício", () => {
     expect(seed).toContain("Cliente Fictício Alfa Ltda");
     expect(seed).toContain("Cliente Fictício Beta ME");
     expect(seed).toContain("TESTE-324");
+    expect(seed).toContain("preco_balcao");
+    expect(seed).toContain("169.90");
+    expect(seed).toContain("179.90");
     expect(seed.toLowerCase()).not.toMatch(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/);
   });
 });

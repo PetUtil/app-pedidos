@@ -1,4 +1,4 @@
 # Testes de ponta a ponta (Playwright)
 
-Os fluxos completos do portal e do painel entram nas próximas partes do MVP.
-Nesta Parte 1 o Playwright fica configurado para uso futuro.
+O fluxo do portal (catálogo, carrinho, envio, meus pedidos e isolamento entre clientes fictícios) está em `e2e/portal.spec.ts`.
+O painel interno entra nas próximas partes.
