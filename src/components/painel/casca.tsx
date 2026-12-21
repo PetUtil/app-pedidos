@@ -12,6 +12,7 @@ type SessaoResposta = {
 
 const LINKS = [
   { href: "/painel", rotulo: "Fila de pedidos" },
+  { href: "/painel/producao", rotulo: "Produção" },
   { href: "/painel/catalogo", rotulo: "Catálogo" },
   { href: "/painel/clientes", rotulo: "Clientes e preços" },
 ];
@@ -27,7 +28,7 @@ export function CascaPainel({ children }: { children: React.ReactNode }) {
       .catch(() => setSessao({ autenticado: false, modoDemo: true, sessao: null }));
   }, [pathname]);
 
-  async function trocarPapel(papel: "dono" | "financeiro") {
+  async function trocarPapel(papel: "dono" | "financeiro" | "producao") {
     await fetch("/api/painel/demo/papel", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -58,7 +59,7 @@ export function CascaPainel({ children }: { children: React.ReactNode }) {
             </p>
           </div>
           {sessao?.modoDemo ? (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
@@ -80,6 +81,17 @@ export function CascaPainel({ children }: { children: React.ReactNode }) {
                 onClick={() => trocarPapel("financeiro")}
               >
                 Ver como financeiro (Remerson)
+              </button>
+              <button
+                type="button"
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  sessao.sessao?.papel === "producao"
+                    ? "bg-rose-800 text-white"
+                    : "bg-stone-200 text-stone-800"
+                }`}
+                onClick={() => trocarPapel("producao")}
+              >
+                Ver como produção (Carlos e Dú)
               </button>
             </div>
           ) : null}

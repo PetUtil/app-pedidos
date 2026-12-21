@@ -20,6 +20,7 @@ import {
 } from "@/lib/precos/resolver";
 import { contemBusca } from "@/lib/texto";
 import { quantidadeEhMultiplo } from "@/lib/validacoes/quantidade";
+import { visaoClientePedido } from "@/lib/portal/andamento";
 import type {
   CarrinhoPortal,
   EventoPedidoPortal,
@@ -37,6 +38,8 @@ export type ItemCarrinhoLoja = {
 
 export type ItemPedidoLoja = ItemPedidoPortal & {
   descricaoErp: string;
+  separado: boolean;
+  quantidadeSeparada: number | null;
 };
 
 export type EventoPedidoLoja = EventoPedidoPortal & {
@@ -67,6 +70,7 @@ export type PedidoLoja = {
   erpReferencia: string | null;
   erpLancadoPor: string | null;
   erpLancadoEm: string | null;
+  volumesPreparados: number | null;
   eventos: EventoPedidoLoja[];
 };
 
@@ -230,10 +234,13 @@ function completarLoja(loja: LojaDemo): LojaDemo {
     pedido.erpReferencia = pedido.erpReferencia ?? null;
     pedido.erpLancadoPor = pedido.erpLancadoPor ?? null;
     pedido.erpLancadoEm = pedido.erpLancadoEm ?? null;
+    pedido.volumesPreparados = pedido.volumesPreparados ?? null;
     pedido.eventos = pedido.eventos ?? [];
     pedido.itens = pedido.itens ?? [];
     for (const item of pedido.itens) {
       item.descricaoErp = item.descricaoErp ?? item.nomeComercial;
+      item.separado = item.separado ?? false;
+      item.quantidadeSeparada = item.quantidadeSeparada ?? null;
     }
   }
   return loja;
@@ -492,12 +499,14 @@ function montarItensPedido(
       precoUnitarioAplicado: portal.precoAplicado,
       origemPreco: portal.origemPreco,
       subtotal: calcularSubtotal(portal.precoAplicado, item.quantidade),
+      separado: false,
+      quantidadeSeparada: null,
     };
   });
 }
 
 function paraPortalPedido(pedido: PedidoLoja): PedidoPortal {
-  return {
+  return visaoClientePedido({
     id: pedido.id,
     numero: pedido.numero,
     status: pedido.status,
@@ -506,28 +515,9 @@ function paraPortalPedido(pedido: PedidoLoja): PedidoPortal {
     valorTotal: pedido.valorTotal,
     motivoAjuste: pedido.motivoAjuste,
     motivoRecusa: pedido.motivoRecusa,
-    eventos: pedido.eventos
-      .filter((evento) => evento.visivelCliente)
-      .map((evento) => ({
-        id: evento.id,
-        tipo: evento.tipo,
-        deStatus: evento.deStatus,
-        paraStatus: evento.paraStatus,
-        motivo: evento.motivo,
-        criadoEm: evento.criadoEm,
-      })),
-    itens: pedido.itens.map((item) => ({
-      produtoId: item.produtoId,
-      referencia: item.referencia,
-      nomeComercial: item.nomeComercial,
-      unidade: item.unidade,
-      quantidade: item.quantidade,
-      observacao: item.observacao,
-      precoUnitarioAplicado: item.precoUnitarioAplicado,
-      origemPreco: item.origemPreco,
-      subtotal: item.subtotal,
-    })),
-  };
+    itens: pedido.itens,
+    eventos: pedido.eventos,
+  });
 }
 
 export function enviarPedidoDemo(params: {
@@ -577,6 +567,8 @@ export function enviarPedidoDemo(params: {
         precoUnitarioAplicado: item.precoUnitario,
         origemPreco: item.origemPreco,
         subtotal: item.subtotal,
+        separado: false,
+        quantidadeSeparada: null,
       };
     }),
     motivoAjuste: null,
@@ -590,6 +582,7 @@ export function enviarPedidoDemo(params: {
     erpReferencia: null,
     erpLancadoPor: null,
     erpLancadoEm: null,
+    volumesPreparados: null,
     eventos: [
       novoEvento({
         tipo: "envio",

@@ -16,6 +16,7 @@ import {
   reenviarPedidoAjustadoDemo,
 } from "@/lib/demo/loja";
 import { clientePorCodigo } from "@/lib/demo/ids";
+import { visaoClientePedido } from "@/lib/portal/andamento";
 import type {
   CarrinhoPortal,
   ConvitePortal,
@@ -290,9 +291,8 @@ export async function listarPedidos(sessao: SessaoPortal | null): Promise<Pedido
 
   const supabase = await criarClienteServidor();
   const { data: pedidos } = await supabase
-    .from("pedidos")
+    .from("pedido_portal")
     .select("id, numero, status, enviado_em, observacao_geral, valor_total")
-    .eq("cliente_id", atual.clienteId)
     .neq("status", "rascunho")
     .order("enviado_em", { ascending: false });
 
@@ -315,7 +315,7 @@ export async function obterPedido(
 
   const supabase = await criarClienteServidor();
   const { data: pedido } = await supabase
-    .from("pedidos")
+    .from("pedido_portal")
     .select("id, numero, status, enviado_em, observacao_geral, valor_total, cliente_id, motivo_ajuste, motivo_recusa")
     .eq("id", pedidoId)
     .maybeSingle();
@@ -325,7 +325,7 @@ export async function obterPedido(
   }
 
   const { data: itens } = await supabase
-    .from("pedido_itens")
+    .from("pedido_item_portal")
     .select(
       "produto_id, referencia_copia, nome_comercial_copia, unidade_copia, quantidade, observacao, preco_unitario_aplicado, origem_preco, subtotal",
     )
@@ -334,12 +334,12 @@ export async function obterPedido(
 
   const { data: eventos } = await supabase
     .from("pedido_eventos")
-    .select("id, tipo, de_status, para_status, motivo, criado_em")
+    .select("id, tipo, de_status, para_status, motivo, criado_em, visivel_cliente")
     .eq("pedido_id", pedido.id)
     .eq("visivel_cliente", true)
     .order("criado_em");
 
-  return {
+  return visaoClientePedido({
     id: pedido.id,
     numero: pedido.numero ?? "",
     status: pedido.status,
@@ -355,6 +355,7 @@ export async function obterPedido(
       paraStatus: evento.para_status,
       motivo: evento.motivo,
       criadoEm: evento.criado_em,
+      visivelCliente: Boolean(evento.visivel_cliente),
     })),
     itens: (itens ?? []).map((item) => ({
       produtoId: item.produto_id,
@@ -369,7 +370,7 @@ export async function obterPedido(
         | "balcao",
       subtotal: Number(item.subtotal ?? 0),
     })),
-  };
+  });
 }
 
 export async function reenviarPedidoAjustado(

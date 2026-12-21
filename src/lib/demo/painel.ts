@@ -212,7 +212,6 @@ export function aprovarPedidoDemo(
       paraStatus: destino,
       autorNome: autor.nome,
       autorPapel: autor.papel,
-      motivo: params.observacaoInterna?.trim() || null,
       visivelCliente: true,
       detalhes: {
         prioridadeEntrega: params.prioridadeEntrega,

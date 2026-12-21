@@ -15,18 +15,18 @@ export const STATUS_PEDIDO = [
 
 export type StatusPedido = (typeof STATUS_PEDIDO)[number];
 
-/** Textos simples mostrados ao cliente no portal. */
+/** Textos simples mostrados ao cliente no portal. Sem linguagem interna de fábrica. */
 export const TEXTO_STATUS_CLIENTE: Record<StatusPedido, string> = {
   rascunho: "Rascunho",
-  enviado: "Recebido, aguardando confirmação",
-  em_validacao: "Em análise",
-  ajuste_solicitado: "Aguardando seu ajuste",
-  aprovado: "Confirmado",
-  recusado: "Não atendido",
-  aguardando_liberacao_financeira: "Confirmado",
-  expedido_producao: "Em preparação",
-  em_producao_separacao: "Em separação",
-  expedido_transporte: "Saiu para transporte",
+  enviado: "Enviado",
+  em_validacao: "Em validação",
+  ajuste_solicitado: "Ajuste solicitado",
+  aprovado: "Aprovado",
+  recusado: "Recusado",
+  aguardando_liberacao_financeira: "Aprovado",
+  expedido_producao: "Em produção e separação",
+  em_producao_separacao: "Em produção e separação",
+  expedido_transporte: "Expedido para transporte",
   cancelado: "Cancelado",
 };
 

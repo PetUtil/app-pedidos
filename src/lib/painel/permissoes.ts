@@ -4,6 +4,11 @@ export function podeVerFila(papel: PapelInterno): boolean {
   return papel === "dono" || papel === "financeiro" || papel === "equipe" || papel === "producao";
 }
 
+/** Chão de fábrica: Carlos, Dú e o dono. */
+export function podeOperarProducao(papel: PapelInterno): boolean {
+  return papel === "dono" || papel === "producao";
+}
+
 export function podeValidarPedido(papel: PapelInterno): boolean {
   return papel === "dono";
 }

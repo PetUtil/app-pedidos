@@ -9,8 +9,9 @@ export const COOKIE_PAINEL_DEMO = "petutil_painel_demo";
 
 export const PERFIL_DONO_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb01";
 export const PERFIL_FINANCEIRO_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb02";
+export const PERFIL_PRODUCAO_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb03";
 
-export type PapelPainelDemo = "dono" | "financeiro";
+export type PapelPainelDemo = "dono" | "financeiro" | "producao";
 
 export const USUARIOS_PAINEL_DEMO = {
   dono: {
@@ -25,10 +26,16 @@ export const USUARIOS_PAINEL_DEMO = {
     nome: "Remerson (teste)",
     email: "remerson.teste@exemplo.teste",
   },
+  producao: {
+    papel: "producao" as const,
+    id: PERFIL_PRODUCAO_ID,
+    nome: "Carlos e Dú (teste)",
+    email: "producao.teste@exemplo.teste",
+  },
 };
 
 export function usuarioPainelPorPapel(papel: string) {
-  if (papel === "dono" || papel === "financeiro") {
+  if (papel === "dono" || papel === "financeiro" || papel === "producao") {
     return USUARIOS_PAINEL_DEMO[papel];
   }
   return null;

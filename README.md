@@ -5,7 +5,7 @@ Sistema com duas áreas no mesmo projeto:
 - `/portal`: área do cliente B2B (acesso somente por convite)
 - `/painel`: área interna da equipe
 
-Esta entrega é a **Parte 3**: fila e validação do Karlen, ficha para lançamento manual no ERP e gestão de catálogo, preços e convites.
+Esta entrega é a **Parte 4**: painel de produção e separação, checklist com volumes e acompanhamento de status no portal do cliente.
 
 Todo pedido nasce no portal. Não há WhatsApp, canal secundário nem integração com o ERP Ferrari. O lançamento no ERP continua manual, fora do app.
 
@@ -34,7 +34,9 @@ npm run dev
 
 Abra [http://localhost:3000/portal/entrar](http://localhost:3000/portal/entrar) para o cliente e [http://localhost:3000/painel](http://localhost:3000/painel) para a equipe.
 
-Sem chaves reais do Supabase, o sistema entra em **modo de demonstração** com o banner “Ambiente de teste — dados fictícios”. O pedido enviado no portal aparece na hora na fila do painel. No painel, o banner troca o papel entre **dono (Karlen)** e **financeiro (Remerson)**.
+Sem chaves reais do Supabase, o sistema entra em **modo de demonstração** com o banner “Ambiente de teste — dados fictícios”. O pedido enviado no portal aparece na hora na fila do painel. No painel, o banner troca o papel entre **dono (Karlen)**, **financeiro (Remerson)** e **produção (Carlos e Dú)**.
+
+A fila de produção fica em `/painel/producao`. Ela mostra os pedidos aprovados na ordem urgente → alta → normal. Ao expedir e iniciar a separação, o status do cliente em `/portal/pedidos` muda na hora para **Em produção e separação**. O cliente não vê prioridade interna, observação interna, checklist nem dados do ERP.
 
 Contas de teste do portal:
 
@@ -63,6 +65,7 @@ Contas de teste do portal:
    - `20261221180200_politicas_rls.sql`
    - `20261221190000_precos_rls.sql`
    - `20261221200000_painel_parte3.sql`
+   - `20261221210000_producao_parte4.sql`
 4. Se quiser dados de teste, execute `supabase/seed.sql`. São só nomes e preços fictícios.
 
 Com a CLI do Supabase, no diretório do projeto:

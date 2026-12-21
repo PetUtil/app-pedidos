@@ -32,6 +32,12 @@ describe("transições de status do pedido", () => {
     expect(transicaoPermitida("aprovado", "expedido_producao", "financeiro")).toBe(
       true,
     );
+    expect(transicaoPermitida("aprovado", "expedido_producao", "producao")).toBe(
+      true,
+    );
+    expect(transicaoPermitida("aprovado", "expedido_producao", "cliente")).toBe(
+      false,
+    );
     expect(
       transicaoPermitida(
         "aprovado",

@@ -29,3 +29,10 @@ export function rotuloPrioridadePainel(valor: string | null | undefined): string
   if (valor === "normal") return "Normal";
   return "—";
 }
+
+export function classePrioridadePainel(valor: string | null | undefined): string {
+  if (valor === "urgente") return "bg-rose-700 text-white";
+  if (valor === "alta") return "bg-amber-600 text-white";
+  if (valor === "normal") return "bg-stone-200 text-stone-800";
+  return "bg-stone-100 text-stone-500";
+}
