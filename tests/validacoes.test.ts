@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import {
+  conviteAtivacaoSchema,
+  pedidoEnvioSchema,
+  pedidoRecusaSchema,
+  produtoPortalSchema,
+  produtoPublicacaoSchema,
+  quantidadeSchema,
+  romaneioEmissaoSchema,
+} from "@/lib/validacoes";
+import { quantidadeEhMultiplo } from "@/lib/validacoes/quantidade";
+
+describe("validação de quantidade", () => {
+  it("aceita inteiro maior que zero", () => {
+    expect(quantidadeSchema.parse(10)).toBe(10);
+  });
+
+  it("recusa zero, negativo e fração", () => {
+    expect(quantidadeSchema.safeParse(0).success).toBe(false);
+    expect(quantidadeSchema.safeParse(-2).success).toBe(false);
+    expect(quantidadeSchema.safeParse(1.5).success).toBe(false);
+  });
+
+  it("respeita múltiplo mínimo", () => {
+    expect(quantidadeEhMultiplo(10, 5)).toBe(true);
+    expect(quantidadeEhMultiplo(7, 5)).toBe(false);
+  });
+});
+
+describe("validação de envio de pedido", () => {
+  const item = {
+    produtoId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001",
+    quantidade: 10,
+  };
+
+  it("aceita envio com chave de idempotência e itens", () => {
+    const resultado = pedidoEnvioSchema.parse({
+      chaveIdempotencia: "envio-teste-001",
+      itens: [item],
+    });
+    expect(resultado.itens).toHaveLength(1);
+  });
+
+  it("recusa pedido sem itens ou sem chave", () => {
+    expect(
+      pedidoEnvioSchema.safeParse({
+        chaveIdempotencia: "envio-teste-001",
+        itens: [],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      pedidoEnvioSchema.safeParse({
+        chaveIdempotencia: "abc",
+        itens: [item],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("validação de recusa, convite, produto e romaneio", () => {
+  it("exige motivo na recusa", () => {
+    expect(
+      pedidoRecusaSchema.safeParse({
+        pedidoId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001",
+        motivo: "",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("exige aceite de termos e senha mínima no convite", () => {
+    expect(
+      conviteAtivacaoSchema.safeParse({
+        token: "token-de-teste-longo",
+        senha: "12345678",
+        aceitouTermos: true,
+        termosVersao: "1",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      conviteAtivacaoSchema.safeParse({
+        token: "token-de-teste-longo",
+        senha: "123",
+        aceitouTermos: true,
+        termosVersao: "1",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("impede publicar produto sem nome comercial", () => {
+    expect(
+      produtoPublicacaoSchema.safeParse({
+        referencia: "TESTE-1",
+        descricaoErp: "PRODUTO TESTE",
+        unidade: "UNIDADE",
+        vendavel: true,
+        publicado: true,
+        statusSaneamento: "saneado",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("schema do portal não inclui preço nem estoque", () => {
+    const produto = produtoPortalSchema.parse({
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001",
+      referencia: "TESTE-324",
+      nomeComercial: "Portão expansivo médio branco",
+      descricaoCliente: null,
+      categoria: "Portões",
+      cor: "branco",
+      unidade: "UNIDADE",
+      multiploMinimo: 1,
+      fotoPath: null,
+    });
+
+    expect(produto).not.toHaveProperty("preco");
+    expect(produto).not.toHaveProperty("estoque");
+  });
+
+  it("romaneio exige itens com volumes", () => {
+    expect(
+      romaneioEmissaoSchema.safeParse({
+        cargaId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001",
+        itens: [],
+      }).success,
+    ).toBe(false);
+  });
+});
