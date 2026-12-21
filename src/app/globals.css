@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #18181b;
+  --background: #f4f1ea;
+  --foreground: #1c1917;
+  --pet: #0f4c4c;
+  --pet-escuro: #0b3535;
+  --areia: #f4f1ea;
+  --cartao: #ffffff;
 }
 
 @theme inline {
@@ -16,4 +20,54 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+.botao-principal {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  background: var(--pet);
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: white;
+}
+
+.botao-principal:disabled {
+  opacity: 0.55;
+}
+
+.botao-secundario {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  border: 1px solid #d6d3d1;
+  background: white;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.campo {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 0.9rem;
+  border: 1px solid #d6d3d1;
+  background: white;
+  padding: 0.7rem 0.9rem;
+  font-size: 1rem;
+}
+
+.campo-qtd {
+  width: 5.5rem;
+  min-height: 3rem;
+  border-radius: 0.9rem;
+  border: 1px solid #d6d3d1;
+  background: white;
+  padding: 0.7rem 0.6rem;
+  font-size: 1rem;
+  text-align: center;
 }

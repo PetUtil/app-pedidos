@@ -101,7 +101,7 @@ describe("validação de recusa, convite, produto e romaneio", () => {
     ).toBe(false);
   });
 
-  it("schema do portal não inclui preço nem estoque", () => {
+  it("schema do portal inclui preço do cliente e não inclui estoque", () => {
     const produto = produtoPortalSchema.parse({
       id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001",
       referencia: "TESTE-324",
@@ -112,10 +112,14 @@ describe("validação de recusa, convite, produto e romaneio", () => {
       unidade: "UNIDADE",
       multiploMinimo: 1,
       fotoPath: null,
+      precoAplicado: 169.9,
+      origemPreco: "negociado",
+      precoBalcao: 189.9,
     });
 
-    expect(produto).not.toHaveProperty("preco");
+    expect(produto.precoAplicado).toBe(169.9);
     expect(produto).not.toHaveProperty("estoque");
+    expect(produto).not.toHaveProperty("precoCusto");
   });
 
   it("romaneio exige itens com volumes", () => {
