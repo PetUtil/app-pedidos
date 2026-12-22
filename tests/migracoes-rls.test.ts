@@ -80,6 +80,14 @@ describe("migrações: estrutura do banco", () => {
     expect(sql).toContain("aprovar_pedido_painel");
     expect(sql).toContain("marcar_lancado_erp_painel");
     expect(sql).toContain("observacao_interna");
+    expect(sql).toContain("volumes_preparados");
+    expect(sql).toContain("quantidade_separada");
+    expect(sql).toContain("create or replace view public.pedido_portal");
+    expect(sql).toContain("create or replace view public.pedido_item_portal");
+    expect(sql).toContain("expedir_pedido_producao");
+    expect(sql).toContain("salvar_separacao_producao");
+    expect(sql).toContain("revoke select (volumes_preparados)");
+    expect(sql).toContain("revoke select (separado, quantidade_separada)");
   });
 
   it("prepara lançamento manual no ERP e liberação financeira opcional", () => {

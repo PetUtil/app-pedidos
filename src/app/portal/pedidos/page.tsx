@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { formatarDataHora, formatarMoedaCliente } from "@/components/portal/formato";
-import { TEXTO_STATUS_CLIENTE, type StatusPedido } from "@/lib/pedidos/status";
+import { formatarMoedaCliente } from "@/components/portal/formato";
+import { LinhaDoTempoCliente } from "@/components/portal/linha-do-tempo";
+import type { EtapaCliente } from "@/lib/portal/tipos";
 
 type Pedido = {
   id: string;
   numero: string;
-  status: StatusPedido;
-  enviadoEm: string;
   valorTotal: number;
+  linhaDoTempo: EtapaCliente[];
   itens: { nomeComercial: string; quantidade: number }[];
 };
 
@@ -49,21 +49,14 @@ export default function PaginaPedidos() {
       <ul className="space-y-3">
         {pedidos.map((pedido) => (
           <li key={pedido.id} className="rounded-2xl bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-semibold">{pedido.numero}</p>
-                <p className="text-sm text-stone-500">
-                  {formatarDataHora(pedido.enviadoEm)}
-                </p>
-              </div>
-              <p className="max-w-[9.5rem] text-right text-sm font-medium text-teal-900">
-                {TEXTO_STATUS_CLIENTE[pedido.status]}
-              </p>
-            </div>
-            <p className="mt-2 text-sm text-stone-600">
+            <p className="font-semibold">{pedido.numero}</p>
+            <p className="mt-1 text-sm text-stone-600">
               {pedido.itens.length} itens · {formatarMoedaCliente(pedido.valorTotal)}
             </p>
-            {pedido.status === "ajuste_solicitado" ? (
+            <div className="mt-3">
+              <LinhaDoTempoCliente etapas={pedido.linhaDoTempo ?? []} />
+            </div>
+            {pedido.linhaDoTempo?.some((etapa) => etapa.rotulo === "Ajuste solicitado" && etapa.estado === "atual") ? (
               <p className="mt-2 text-sm text-amber-800">
                 A Pet Util pediu um ajuste. Abra o detalhe para corrigir e reenviar.
               </p>

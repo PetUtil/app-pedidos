@@ -66,6 +66,20 @@ export type EventoPedidoPortal = {
   criadoEm: string;
 };
 
+export type EtapaClienteId =
+  | "enviado"
+  | "validacao"
+  | "aprovado"
+  | "producao"
+  | "transporte";
+
+export type EtapaCliente = {
+  id: EtapaClienteId;
+  rotulo: string;
+  estado: "concluida" | "atual" | "futura";
+  em: string | null;
+};
+
 export type PedidoPortal = {
   id: string;
   numero: string;
@@ -77,6 +91,7 @@ export type PedidoPortal = {
   motivoAjuste?: string | null;
   motivoRecusa?: string | null;
   eventos?: EventoPedidoPortal[];
+  linhaDoTempo: EtapaCliente[];
 };
 
 export type ConvitePortal = {

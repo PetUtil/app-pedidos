@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
-import { formatarDataHora, formatarMoedaCliente } from "@/components/portal/formato";
-import { TEXTO_STATUS_CLIENTE, type StatusPedido } from "@/lib/pedidos/status";
+import { formatarMoedaCliente } from "@/components/portal/formato";
+import { LinhaDoTempoCliente } from "@/components/portal/linha-do-tempo";
+import type { EtapaCliente } from "@/lib/portal/tipos";
+import type { StatusPedido } from "@/lib/pedidos/status";
 
 type ItemPedido = {
   produtoId: string;
@@ -25,13 +27,7 @@ type Pedido = {
   valorTotal: number;
   motivoAjuste?: string | null;
   motivoRecusa?: string | null;
-  eventos?: {
-    id: string;
-    tipo: string;
-    motivo: string | null;
-    criadoEm: string;
-    paraStatus: string | null;
-  }[];
+  linhaDoTempo: EtapaCliente[];
   itens: ItemPedido[];
 };
 
@@ -103,9 +99,12 @@ export default function PaginaDetalhePedido({
   return (
     <main className="space-y-4">
       <h1 className="text-2xl font-semibold">Pedido {pedido.numero}</h1>
-      <p className="text-sm text-stone-600">
-        {TEXTO_STATUS_CLIENTE[pedido.status]} · {formatarDataHora(pedido.enviadoEm)}
-      </p>
+      <section className="rounded-2xl bg-white p-4 shadow-sm">
+        <h2 className="font-semibold">Andamento</h2>
+        <div className="mt-3">
+          <LinhaDoTempoCliente etapas={pedido.linhaDoTempo ?? []} />
+        </div>
+      </section>
 
       {pedido.motivoAjuste ? (
         <p className="rounded-2xl bg-amber-100 p-4 text-sm text-amber-950">
@@ -182,20 +181,6 @@ export default function PaginaDetalhePedido({
       <p className="text-lg font-semibold">
         Total: {formatarMoedaCliente(pedido.valorTotal)}
       </p>
-
-      {pedido.eventos && pedido.eventos.length > 0 ? (
-        <section className="rounded-2xl bg-white p-4 shadow-sm">
-          <h2 className="font-semibold">Andamento</h2>
-          <ol className="mt-2 space-y-2 text-sm">
-            {pedido.eventos.map((evento) => (
-              <li key={evento.id}>
-                {formatarDataHora(evento.criadoEm)} · {evento.tipo}
-                {evento.motivo ? ` · ${evento.motivo}` : ""}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
 
       {aviso ? <p className="text-sm text-teal-900">{aviso}</p> : null}
 

@@ -63,7 +63,7 @@ await page.getByRole("main").getByText("Ajuste solicitado", { exact: true }).wai
 await page.goto(`${BASE}/portal/entrar`);
 await page.getByRole("button", { name: "Entrar como Cliente Fictício Beta" }).click();
 await page.getByRole("link", { name: "Meus pedidos" }).click();
-await page.getByText("Aguardando seu ajuste").waitFor();
+await page.getByText("Ajuste solicitado").waitFor();
 await page.getByRole("link", { name: "Ver detalhe" }).first().click();
 await page.getByText("Confirme a quantidade do varal mini.").waitFor();
 await page.getByRole("button", { name: "Reenviar pedido ajustado" }).click();

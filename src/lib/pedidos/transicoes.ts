@@ -28,7 +28,7 @@ export const TRANSICOES_PEDIDO: readonly Transicao[] = [
     para: "aguardando_liberacao_financeira",
     papeis: ["dono", "financeiro"],
   },
-  { de: "aprovado", para: "expedido_producao", papeis: ["dono", "financeiro"] },
+  { de: "aprovado", para: "expedido_producao", papeis: ["dono", "financeiro", "producao"] },
   { de: "aprovado", para: "cancelado", papeis: ["dono"] },
   {
     de: "aguardando_liberacao_financeira",

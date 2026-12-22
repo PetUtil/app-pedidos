@@ -111,7 +111,7 @@ await page.getByRole("main").getByText("Ajuste solicitado", { exact: true }).wai
 
 await entrarPortal("Beta");
 await page.getByRole("link", { name: "Meus pedidos" }).click();
-await page.getByText("Aguardando seu ajuste").waitFor();
+await page.getByText("Ajuste solicitado").waitFor();
 await page.getByRole("link", { name: "Ver detalhe" }).first().click();
 await page.getByText("Confirme a quantidade do varal mini.").waitFor();
 await page.getByRole("button", { name: "Reenviar pedido ajustado" }).click();

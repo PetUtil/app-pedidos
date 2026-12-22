@@ -60,6 +60,27 @@ export const pedidoLancamentoErpSchema = z.object({
   referenciaErp: textoOpcional(40),
 });
 
+export const separacaoSchema = z.object({
+  volumes: z
+    .number({ error: "Informe quantos volumes foram preparados." })
+    .int("Os volumes precisam ser um número inteiro.")
+    .positive("Informe quantos volumes foram preparados.")
+    .max(999, "A quantidade de volumes passou do limite."),
+  itens: z
+    .array(
+      z.object({
+        produtoId: uuidSchema,
+        separado: z.boolean(),
+        quantidadeSeparada: z
+          .number({ error: "Informe a quantidade separada." })
+          .int("A quantidade separada deve ser um número inteiro.")
+          .min(0, "A quantidade separada não pode ser negativa.")
+          .max(100000),
+      }),
+    )
+    .min(1, "Inclua os itens da separação."),
+});
+
 export const pedidoReenvioAjusteSchema = z.object({
   observacaoGeral: textoOpcional(1000),
   itens: z
