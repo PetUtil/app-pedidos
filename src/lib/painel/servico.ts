@@ -423,13 +423,31 @@ export async function listarClientesPainel(sessao: SessaoPainel) {
     .from("clientes")
     .select("id, nome, codigo_erp, email_contato, status_acesso")
     .order("nome");
-  return (data ?? []).map((item) => ({
+  const lista = (data ?? []).map((item) => ({
     id: item.id,
     nome: item.nome,
     codigoErp: item.codigo_erp,
     email: item.email_contato,
     statusAcesso: item.status_acesso,
   }));
+
+  if (sessao.papel !== "dono" && sessao.papel !== "financeiro") {
+    return lista;
+  }
+
+  const { data: financeiro } = await supabase
+    .from("clientes_financeiro")
+    .select("id, limite_credito, condicao_pagamento_padrao, situacao_financeira");
+
+  return lista.map((item) => {
+    const extra = (financeiro ?? []).find((linha) => linha.id === item.id);
+    return {
+      ...item,
+      limiteCredito: extra?.limite_credito == null ? null : Number(extra.limite_credito),
+      condicaoPagamentoPadrao: extra?.condicao_pagamento_padrao ?? null,
+      situacaoFinanceira: extra?.situacao_financeira ?? "regular",
+    };
+  });
 }
 
 export async function listarPrecosClientePainel(sessao: SessaoPainel, clienteId: string) {

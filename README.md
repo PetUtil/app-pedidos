@@ -5,7 +5,7 @@ Sistema com duas áreas no mesmo projeto:
 - `/portal`: área do cliente B2B (acesso somente por convite)
 - `/painel`: área interna da equipe
 
-Esta entrega é a **Parte 5**: romaneio por carga/transporte, impressão para a doca e expedição em lote.
+Esta entrega é a **Parte 6**: módulo financeiro v1, com indicadores, liberação de pedidos, contas a receber e condição financeira interna do cliente.
 
 Todo pedido nasce no portal. Não há WhatsApp, canal secundário nem integração com o ERP Ferrari. O lançamento no ERP continua manual, fora do app.
 
@@ -40,6 +40,8 @@ A fila de produção fica em `/painel/producao`. Ela mostra os pedidos aprovados
 
 Os romaneios ficam em `/painel/romaneios`. A produção e o dono agrupam pedidos já separados em uma carga (`ROM-0001`), conferem o resumo por produto e expedem para transporte. O financeiro consulta e imprime. Ao expedir a carga, cada pedido passa a **Expedido para transporte** no portal, sem mostrar transportadora, motorista, placa nem dados de outro cliente.
 
+O financeiro fica em `/painel/financeiro`, só para **dono** e **financeiro**. Lá entram os indicadores, a fila `aguardando_liberacao_financeira`, a geração de parcelas, a baixa manual e o CSV para conferência com o ERP. Na aprovação, o Karlen escolhe aprovar direto ou enviar para liberação financeira. Limite, condição e situação do cliente são internos: o portal e a produção não leem esses campos.
+
 Contas de teste do portal:
 
 - `contato.alfa@exemplo.teste` / `Teste@1234`
@@ -69,6 +71,7 @@ Contas de teste do portal:
    - `20261221200000_painel_parte3.sql`
    - `20261221210000_producao_parte4.sql`
    - `20261222120000_romaneios_parte5.sql`
+   - `20261222140000_financeiro_parte6.sql`
 4. Se quiser dados de teste, execute `supabase/seed.sql`. São só nomes e preços fictícios.
 
 Com a CLI do Supabase, no diretório do projeto:

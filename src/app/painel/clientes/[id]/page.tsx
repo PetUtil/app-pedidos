@@ -33,6 +33,10 @@ export default function PaginaPrecosCliente({
   const [aviso, setAviso] = useState("");
   const [erro, setErro] = useState("");
   const [rascunhos, setRascunhos] = useState<Record<string, string>>({});
+  const [limite, setLimite] = useState("");
+  const [condicao, setCondicao] = useState("");
+  const [situacao, setSituacao] = useState("regular");
+  const [podeFinanceiro, setPodeFinanceiro] = useState(false);
 
   async function carregar() {
     const [precosRes, convitesRes] = await Promise.all([
@@ -53,16 +57,37 @@ export default function PaginaPrecosCliente({
     Promise.all([
       fetch(`/api/painel/clientes/${id}/precos`),
       fetch(`/api/painel/clientes/${id}/convites`),
+      fetch("/api/painel/sessao"),
     ])
-      .then(async ([precosRes, convitesRes]) => {
+      .then(async ([precosRes, convitesRes, sessaoRes]) => {
         const dadosPrecos = (await precosRes.json()) as { precos?: Preco[]; mensagem?: string };
         const dadosConvites = (await convitesRes.json()) as { convites?: Convite[] };
+        const sessao = (await sessaoRes.json()) as { sessao?: { papel: string } };
         if (!precosRes.ok) {
           setErro(dadosPrecos.mensagem ?? "Não foi possível carregar os preços.");
           return;
         }
         setPrecos(dadosPrecos.precos ?? []);
         setConvites(dadosConvites.convites ?? []);
+        const papel = sessao.sessao?.papel;
+        if (papel === "dono" || papel === "financeiro") {
+          setPodeFinanceiro(true);
+          const finRes = await fetch(`/api/painel/clientes/${id}/financeiro`);
+          if (finRes.ok) {
+            const fin = (await finRes.json()) as {
+              resumo?: {
+                limiteCredito: number | null;
+                condicaoPagamentoPadrao: string | null;
+                situacaoFinanceira: string;
+              };
+            };
+            setLimite(
+              fin.resumo?.limiteCredito == null ? "" : String(fin.resumo.limiteCredito),
+            );
+            setCondicao(fin.resumo?.condicaoPagamentoPadrao ?? "");
+            setSituacao(fin.resumo?.situacaoFinanceira ?? "regular");
+          }
+        }
       })
       .catch(() => setErro("Não foi possível carregar os preços."));
   }, [id]);
@@ -104,6 +129,25 @@ export default function PaginaPrecosCliente({
     setAviso("Link copiado.");
   }
 
+  async function salvarFinanceiro() {
+    const valor = limite.trim() === "" ? null : Number(limite.replace(",", "."));
+    const res = await fetch(`/api/painel/clientes/${id}/financeiro`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        limiteCredito: valor,
+        condicaoPagamentoPadrao: condicao.trim() || null,
+        situacaoFinanceira: situacao,
+      }),
+    });
+    const dados = (await res.json()) as { mensagem?: string };
+    if (!res.ok) {
+      setAviso(dados.mensagem ?? "Não foi possível salvar a condição financeira.");
+      return;
+    }
+    setAviso("Condição financeira atualizada.");
+  }
+
   const filtrados = precos.filter((item) => {
     if (!busca.trim()) return true;
     const alvo = `${item.referencia} ${item.nomeComercial}`.toLowerCase();
@@ -120,6 +164,47 @@ export default function PaginaPrecosCliente({
       <h1 className="text-2xl font-semibold">Preços negociados e convites</h1>
       {erro ? <p className="text-sm text-red-700">{erro}</p> : null}
       {aviso ? <p className="text-sm text-teal-900">{aviso}</p> : null}
+
+      {podeFinanceiro ? (
+        <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+          <h2 className="font-semibold">Condição financeira interna</h2>
+          <p className="text-sm text-stone-600">
+            Limite, condição padrão e situação. O cliente e a produção não veem estes campos.
+          </p>
+          <label className="block text-sm">
+            Limite de crédito (R$)
+            <input
+              className="campo mt-1"
+              value={limite}
+              onChange={(e) => setLimite(e.target.value)}
+            />
+          </label>
+          <label className="block text-sm">
+            Condição de pagamento padrão
+            <input
+              className="campo mt-1"
+              value={condicao}
+              onChange={(e) => setCondicao(e.target.value)}
+              placeholder="30 dias ou 30/60 dias"
+            />
+          </label>
+          <label className="block text-sm">
+            Situação financeira
+            <select
+              className="campo mt-1"
+              value={situacao}
+              onChange={(e) => setSituacao(e.target.value)}
+            >
+              <option value="regular">Regular</option>
+              <option value="atencao">Atenção</option>
+              <option value="bloqueado">Bloqueado</option>
+            </select>
+          </label>
+          <button type="button" className="botao-principal" onClick={salvarFinanceiro}>
+            Salvar condição financeira
+          </button>
+        </section>
+      ) : null}
 
       <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
         <h2 className="font-semibold">Convite de uso único</h2>

@@ -35,6 +35,18 @@ insert into public.clientes (
     true
   );
 
+update public.clientes
+   set limite_credito = 2500.00,
+       condicao_pagamento_padrao = '30/60 dias',
+       situacao_financeira = 'atencao'
+ where id = '11111111-1111-4111-8111-111111111111';
+
+update public.clientes
+   set limite_credito = 8000.00,
+       condicao_pagamento_padrao = '30 dias',
+       situacao_financeira = 'regular'
+ where id = '22222222-2222-4222-8222-222222222222';
+
 insert into public.categorias (id, nome, ordem, ativa) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1', 'Portões', 1, true),
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2', 'Varais', 2, true),

@@ -34,6 +34,7 @@ import {
   podeVerCatalogo,
   podeVerClientes,
   podeVerFila,
+  podeVerFinanceiro,
 } from "@/lib/painel/permissoes";
 
 type AutorPainel = {
@@ -195,6 +196,9 @@ export function aprovarPedidoDemo(
 
   if (pedido.status !== "em_validacao") {
     throw new Error("Só é possível aprovar um pedido em validação.");
+  }
+  if (!transicaoPermitida("em_validacao", destino, autor.papel)) {
+    throw new Error("Transição de aprovação não permitida.");
   }
 
   pedido.status = destino;
@@ -518,12 +522,20 @@ export function importarCatalogoPainelDemo(
 
 export function listarClientesPainelDemo(autor: AutorPainel): ClientePainel[] {
   exigirPermissao(podeVerClientes(autor.papel), "Sem permissão para ver os clientes.");
+  const incluirFinanceiro = podeVerFinanceiro(autor.papel);
   return obterLojaDemo().clientes.map((cliente) => ({
     id: cliente.id,
     nome: cliente.nome,
     codigoErp: cliente.codigoErp,
     email: cliente.email,
     statusAcesso: cliente.statusAcesso,
+    ...(incluirFinanceiro
+      ? {
+          limiteCredito: cliente.limiteCredito,
+          condicaoPagamentoPadrao: cliente.condicaoPagamentoPadrao,
+          situacaoFinanceira: cliente.situacaoFinanceira,
+        }
+      : {}),
   }));
 }
 

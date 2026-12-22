@@ -47,11 +47,25 @@ describe("transições de status do pedido", () => {
     ).toBe(true);
     expect(
       transicaoPermitida(
+        "em_validacao",
         "aguardando_liberacao_financeira",
-        "expedido_producao",
         "dono",
       ),
     ).toBe(true);
+    expect(
+      transicaoPermitida(
+        "aguardando_liberacao_financeira",
+        "aprovado",
+        "financeiro",
+      ),
+    ).toBe(true);
+    expect(
+      transicaoPermitida(
+        "aguardando_liberacao_financeira",
+        "aprovado",
+        "producao",
+      ),
+    ).toBe(false);
   });
 
   it("produção segue até o transporte", () => {
