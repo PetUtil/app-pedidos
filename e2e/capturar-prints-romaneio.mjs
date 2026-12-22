@@ -51,17 +51,13 @@ async function aprovar(numero) {
 async function separar(numero, volumes) {
   await page.goto(`${BASE}/painel/producao`);
   await esconderIndicador();
+  await page.getByRole("heading", { name: "Produção e separação" }).waitFor();
   await page.locator(`[data-pedido='${numero}']`).getByRole("link", { name: "Abrir ordem" }).click();
-  const expedir = page.getByRole("button", { name: "Expedir para produção" });
-  if (await expedir.isVisible().catch(() => false)) {
-    await expedir.click();
-    await page.getByText("O cliente já vê o novo status no portal.").waitFor();
-  }
-  const iniciar = page.getByRole("button", { name: "Iniciar produção e separação" });
-  if (await iniciar.isVisible().catch(() => false)) {
-    await iniciar.click();
-    await page.getByRole("checkbox", { name: "Separado" }).first().waitFor();
-  }
+  await page.getByRole("heading", { name: numero }).waitFor();
+  await page.getByRole("button", { name: "Expedir para produção" }).click();
+  await page.getByText("O cliente já vê o novo status no portal.").waitFor();
+  await page.getByRole("button", { name: "Iniciar produção e separação" }).click();
+  await page.getByRole("checkbox", { name: "Separado" }).first().waitFor();
   const checks = page.getByRole("checkbox", { name: "Separado" });
   const total = await checks.count();
   for (let i = 0; i < total; i += 1) {
