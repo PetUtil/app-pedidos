@@ -9,8 +9,8 @@ type Transicao = {
 
 /**
  * Transições permitidas.
- * A liberação financeira existe no fluxo, mas ainda não é obrigatória:
- * o pedido aprovado pode ir direto para expedido_producao.
+ * A liberação financeira é opcional: o dono pode aprovar direto
+ * ou enviar o pedido para aguardando_liberacao_financeira.
  */
 export const TRANSICOES_PEDIDO: readonly Transicao[] = [
   { de: "rascunho", para: "enviado", papeis: ["cliente"] },
@@ -19,6 +19,11 @@ export const TRANSICOES_PEDIDO: readonly Transicao[] = [
   { de: "enviado", para: "cancelado", papeis: ["cliente", "dono"] },
   { de: "em_validacao", para: "ajuste_solicitado", papeis: ["dono"] },
   { de: "em_validacao", para: "aprovado", papeis: ["dono"] },
+  {
+    de: "em_validacao",
+    para: "aguardando_liberacao_financeira",
+    papeis: ["dono"],
+  },
   { de: "em_validacao", para: "recusado", papeis: ["dono"] },
   { de: "em_validacao", para: "cancelado", papeis: ["dono"] },
   { de: "ajuste_solicitado", para: "enviado", papeis: ["cliente"] },
@@ -32,7 +37,7 @@ export const TRANSICOES_PEDIDO: readonly Transicao[] = [
   { de: "aprovado", para: "cancelado", papeis: ["dono"] },
   {
     de: "aguardando_liberacao_financeira",
-    para: "expedido_producao",
+    para: "aprovado",
     papeis: ["dono", "financeiro"],
   },
   {

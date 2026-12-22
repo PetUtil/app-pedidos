@@ -86,6 +86,9 @@ export type ClientePainel = {
   codigoErp: string | null;
   email: string | null;
   statusAcesso: string;
+  limiteCredito?: number | null;
+  condicaoPagamentoPadrao?: string | null;
+  situacaoFinanceira?: "regular" | "atencao" | "bloqueado";
 };
 
 export type PrecoClientePainel = {

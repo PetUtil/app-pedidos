@@ -88,6 +88,26 @@ export type ClienteLoja = {
   codigoErp: string;
   email: string;
   statusAcesso: string;
+  limiteCredito: number | null;
+  condicaoPagamentoPadrao: string | null;
+  situacaoFinanceira: "regular" | "atencao" | "bloqueado";
+};
+
+export type TituloLoja = {
+  id: string;
+  pedidoId: string;
+  clienteId: string;
+  numeroParcela: number;
+  totalParcelas: number;
+  valor: number;
+  dataVencimento: string;
+  dataPagamento: string | null;
+  formaPagamento: "boleto" | "pix" | "transferencia" | "dinheiro" | "cheque" | null;
+  status: "em_aberto" | "pago" | "cancelado";
+  observacao: string | null;
+  criadoPor: string | null;
+  criadoEm: string;
+  atualizadoEm: string;
 };
 
 export type RomaneioLoja = {
@@ -114,6 +134,8 @@ export type LojaDemo = {
   precosNegociados: PrecoNegociado[];
   clientes: ClienteLoja[];
   romaneios: RomaneioLoja[];
+  titulos: TituloLoja[];
+  cenarioFinanceiro: boolean;
 };
 
 const CAMINHO_LOJA = path.join(process.cwd(), ".data", "demo-loja.json");
@@ -187,6 +209,9 @@ function clientesIniciais(): ClienteLoja[] {
     codigoErp: cliente.codigo === "alfa" ? "TESTE-A" : "TESTE-B",
     email: cliente.email,
     statusAcesso: "ativo",
+    limiteCredito: cliente.codigo === "alfa" ? 2500 : 8000,
+    condicaoPagamentoPadrao: cliente.codigo === "alfa" ? "30/60 dias" : "30 dias",
+    situacaoFinanceira: cliente.codigo === "alfa" ? "atencao" : "regular",
   }));
 }
 
@@ -224,6 +249,8 @@ function lojaVazia(): LojaDemo {
     precosNegociados: precosNegociadosIniciais(produtos),
     clientes: clientesIniciais(),
     romaneios: [],
+    titulos: [],
+    cenarioFinanceiro: false,
   };
 }
 
@@ -236,6 +263,20 @@ function completarLoja(loja: LojaDemo): LojaDemo {
   }
   if (!loja.clientes?.length) {
     loja.clientes = clientesIniciais();
+  }
+  for (const cliente of loja.clientes) {
+    const padrao = clientesIniciais().find((item) => item.id === cliente.id);
+    cliente.limiteCredito = cliente.limiteCredito ?? padrao?.limiteCredito ?? null;
+    cliente.condicaoPagamentoPadrao =
+      cliente.condicaoPagamentoPadrao ?? padrao?.condicaoPagamentoPadrao ?? null;
+    cliente.situacaoFinanceira =
+      cliente.situacaoFinanceira ?? padrao?.situacaoFinanceira ?? "regular";
+  }
+  if (!loja.titulos) {
+    loja.titulos = [];
+  }
+  if (loja.cenarioFinanceiro == null) {
+    loja.cenarioFinanceiro = false;
   }
   if (!loja.pedidos) {
     loja.pedidos = [];

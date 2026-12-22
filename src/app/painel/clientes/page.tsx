@@ -9,6 +9,9 @@ type Cliente = {
   codigoErp: string | null;
   email: string | null;
   statusAcesso: string;
+  situacaoFinanceira?: string;
+  limiteCredito?: number | null;
+  condicaoPagamentoPadrao?: string | null;
 };
 
 export default function PaginaClientesPainel() {
@@ -43,6 +46,9 @@ export default function PaginaClientesPainel() {
             <p className="font-semibold">{cliente.nome}</p>
             <p className="text-sm text-stone-600">
               Código ERP {cliente.codigoErp ?? "—"} · {cliente.statusAcesso}
+              {cliente.situacaoFinanceira
+                ? ` · financeiro ${cliente.situacaoFinanceira}`
+                : ""}
             </p>
             <Link
               href={`/painel/clientes/${cliente.id}`}

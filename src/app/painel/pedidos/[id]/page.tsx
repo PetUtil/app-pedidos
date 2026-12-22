@@ -12,6 +12,7 @@ import {
 type Pedido = {
   id: string;
   numero: string;
+  clienteId: string;
   clienteNome: string;
   clienteCodigoErp: string | null;
   status: string;
@@ -56,10 +57,10 @@ export default function PaginaValidacaoPedido({
   const [erro, setErro] = useState("");
   const [prioridade, setPrioridade] = useState<"normal" | "alta" | "urgente">("normal");
   const [observacaoInterna, setObservacaoInterna] = useState("");
-  const [aguardarFinanceiro, setAguardarFinanceiro] = useState(false);
   const [motivoAjuste, setMotivoAjuste] = useState("");
   const [motivoRecusa, setMotivoRecusa] = useState("");
   const [aviso, setAviso] = useState("");
+  const [alertaFinanceiro, setAlertaFinanceiro] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -75,6 +76,26 @@ export default function PaginaValidacaoPedido({
           return;
         }
         setPedido(dados.pedido ?? null);
+        const atual = dados.pedido;
+        if (
+          atual &&
+          (sessao.sessao?.papel === "dono" || sessao.sessao?.papel === "financeiro")
+        ) {
+          const clienteId = (atual as Pedido & { clienteId?: string }).clienteId;
+          if (clienteId) {
+            fetch(
+              `/api/painel/financeiro/clientes/${clienteId}?valorPedido=${atual.valorTotal}`,
+            )
+              .then(async (resumoRes) => {
+                if (!resumoRes.ok) return;
+                const resumoDados = (await resumoRes.json()) as {
+                  resumo?: { alerta: string | null };
+                };
+                setAlertaFinanceiro(resumoDados.resumo?.alerta ?? "");
+              })
+              .catch(() => setAlertaFinanceiro(""));
+          }
+        }
       })
       .catch(() => setErro("Pedido não encontrado."));
   }, [id]);
@@ -208,14 +229,11 @@ export default function PaginaValidacaoPedido({
                 onChange={(e) => setObservacaoInterna(e.target.value)}
               />
             </label>
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={aguardarFinanceiro}
-                onChange={(e) => setAguardarFinanceiro(e.target.checked)}
-              />
-              Marcar aguardando liberação financeira (não trava o fluxo)
-            </label>
+            {alertaFinanceiro ? (
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                Atenção financeira: {alertaFinanceiro}.
+              </p>
+            ) : null}
             <button
               type="button"
               className="botao-principal w-full"
@@ -223,11 +241,24 @@ export default function PaginaValidacaoPedido({
                 acao(`/api/painel/pedidos/${id}/aprovar`, {
                   prioridadeEntrega: prioridade,
                   observacaoInterna,
-                  aguardarLiberacaoFinanceira: aguardarFinanceiro,
+                  aguardarLiberacaoFinanceira: false,
                 })
               }
             >
-              Aprovar pedido
+              Aprovar direto para produção
+            </button>
+            <button
+              type="button"
+              className="botao-secundario w-full"
+              onClick={() =>
+                acao(`/api/painel/pedidos/${id}/aprovar`, {
+                  prioridadeEntrega: prioridade,
+                  observacaoInterna,
+                  aguardarLiberacaoFinanceira: true,
+                })
+              }
+            >
+              Enviar para liberação financeira
             </button>
           </div>
 

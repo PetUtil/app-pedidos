@@ -49,6 +49,12 @@ const CHAVES_INTERNAS = new Set([
   "romaneioId",
   "romaneioNumero",
   "totalVolumes",
+  "limiteCredito",
+  "condicaoPagamentoPadrao",
+  "situacaoFinanceira",
+  "saldoAberto",
+  "titulosVencidos",
+  "valorVencido",
 ]);
 
 type EventoEntrada = EventoPedidoPortal & { visivelCliente?: boolean };

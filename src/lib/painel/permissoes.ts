@@ -43,6 +43,14 @@ export function podeVerClientes(papel: PapelInterno): boolean {
   return podeGerirClientes(papel) || papel === "financeiro";
 }
 
+export function podeVerFinanceiro(papel: PapelInterno): boolean {
+  return papel === "dono" || papel === "financeiro";
+}
+
+export function podeGerirFinanceiro(papel: PapelInterno): boolean {
+  return papel === "dono" || papel === "financeiro";
+}
+
 export function exigirPermissao(condicao: boolean, mensagem: string) {
   if (!condicao) {
     const erro = new Error(mensagem) as Error & { status: number };

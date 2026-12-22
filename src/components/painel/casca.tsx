@@ -10,10 +10,11 @@ type SessaoResposta = {
   sessao: { nome: string; papel: string } | null;
 };
 
-const LINKS = [
+const LINKS: Array<{ href: string; rotulo: string; papeis?: string[] }> = [
   { href: "/painel", rotulo: "Fila de pedidos" },
   { href: "/painel/producao", rotulo: "Produção" },
   { href: "/painel/romaneios", rotulo: "Romaneios" },
+  { href: "/painel/financeiro", rotulo: "Financeiro", papeis: ["dono", "financeiro"] },
   { href: "/painel/catalogo", rotulo: "Catálogo" },
   { href: "/painel/clientes", rotulo: "Clientes e preços" },
 ];
@@ -99,7 +100,11 @@ export function CascaPainel({ children }: { children: React.ReactNode }) {
         </div>
         {!ficha ? (
           <nav className="mx-auto flex w-full max-w-6xl gap-2 overflow-x-auto px-4 pb-3">
-            {LINKS.map((link) => {
+            {LINKS.filter((link) => {
+              if (!link.papeis) return true;
+              const papel = sessao?.sessao?.papel;
+              return papel ? link.papeis.includes(papel) : false;
+            }).map((link) => {
               const ativo =
                 link.href === "/painel"
                   ? pathname === "/painel" || pathname.startsWith("/painel/pedidos")

@@ -27,6 +27,7 @@ const tabelas = [
   "romaneios",
   "romaneio_pedidos",
   "precos_cliente",
+  "titulos_receber",
 ];
 
 describe("migrações: estrutura do banco", () => {
@@ -91,6 +92,14 @@ describe("migrações: estrutura do banco", () => {
     expect(sql).toContain("criar_romaneio");
     expect(sql).toContain("expedir_romaneio");
     expect(sql).toContain("romaneios_ler_interno");
+    expect(sql).toContain("limite_credito numeric(12,2)");
+    expect(sql).toContain("condicao_pagamento_padrao text");
+    expect(sql).toContain("situacao_financeira text not null default 'regular'");
+    expect(sql).toContain("create table public.titulos_receber");
+    expect(sql).toContain("revoke select (limite_credito, condicao_pagamento_padrao, situacao_financeira)");
+    expect(sql).toContain("create or replace view public.clientes_financeiro");
+    expect(sql).toContain("create or replace view public.clientes_portal");
+    expect(sql).toContain("create or replace view public.clientes_operacional");
   });
 
   it("prepara lançamento manual no ERP e liberação financeira opcional", () => {
@@ -136,6 +145,18 @@ describe("migrações: RLS e isolamento", () => {
     expect(sql).toContain("cliente_id = public.cliente_do_usuario()");
     expect(sql).toContain("precos_cliente_gestao");
     expect(sql).toContain("tem_papel(array['dono', 'financeiro', 'equipe'])");
+  });
+
+  it("restringe títulos e campos financeiros a dono e financeiro", () => {
+    expect(sql).toContain("alter table public.titulos_receber enable row level security");
+    expect(sql).toContain("titulos_receber_ler_financeiro");
+    expect(sql).toContain("titulos_receber_inserir_financeiro");
+    expect(sql).toContain("titulos_receber_atualizar_financeiro");
+    expect(sql).toContain("tem_papel(array['dono', 'financeiro'])");
+    expect(sql).toContain("atualizar_financeiro_cliente");
+    expect(sql).toContain("liberar_pedido_financeiro");
+    expect(sql).toContain("gerar_parcelas_pedido");
+    expect(sql).toContain("baixar_titulo_receber");
   });
 });
 
