@@ -9,6 +9,16 @@ export function podeOperarProducao(papel: PapelInterno): boolean {
   return papel === "dono" || papel === "producao";
 }
 
+/** Consulta e impressão do romaneio. O cliente nunca entra aqui. */
+export function podeVerRomaneios(papel: PapelInterno): boolean {
+  return papel === "dono" || papel === "producao" || papel === "financeiro";
+}
+
+/** Montar, editar e expedir carga. */
+export function podeOperarRomaneios(papel: PapelInterno): boolean {
+  return papel === "dono" || papel === "producao";
+}
+
 export function podeValidarPedido(papel: PapelInterno): boolean {
   return papel === "dono";
 }

@@ -24,9 +24,8 @@ const tabelas = [
   "pedidos",
   "pedido_itens",
   "pedido_eventos",
-  "cargas",
   "romaneios",
-  "romaneio_itens",
+  "romaneio_pedidos",
   "precos_cliente",
 ];
 
@@ -88,6 +87,10 @@ describe("migrações: estrutura do banco", () => {
     expect(sql).toContain("salvar_separacao_producao");
     expect(sql).toContain("revoke select (volumes_preparados)");
     expect(sql).toContain("revoke select (separado, quantidade_separada)");
+    expect(sql).toContain("create table public.romaneio_pedidos");
+    expect(sql).toContain("criar_romaneio");
+    expect(sql).toContain("expedir_romaneio");
+    expect(sql).toContain("romaneios_ler_interno");
   });
 
   it("prepara lançamento manual no ERP e liberação financeira opcional", () => {

@@ -43,6 +43,12 @@ const CHAVES_INTERNAS = new Set([
   "detalhes",
   "liberacaoFinanceira",
   "visivelCliente",
+  "nomeCarga",
+  "motorista",
+  "placa",
+  "romaneioId",
+  "romaneioNumero",
+  "totalVolumes",
 ]);
 
 type EventoEntrada = EventoPedidoPortal & { visivelCliente?: boolean };
@@ -72,11 +78,13 @@ export function montarLinhaDoTempo(params: {
         ? indice === 0
           ? "atual"
           : "futura"
-        : indice < indiceAtual
+        : params.status === "expedido_transporte"
           ? "concluida"
-          : indice === indiceAtual
-            ? "atual"
-            : "futura";
+          : indice < indiceAtual
+            ? "concluida"
+            : indice === indiceAtual
+              ? "atual"
+              : "futura";
 
     return {
       id: etapa.id,

@@ -90,14 +90,30 @@ export type ClienteLoja = {
   statusAcesso: string;
 };
 
+export type RomaneioLoja = {
+  id: string;
+  numero: string;
+  nomeCarga: string;
+  motorista: string | null;
+  placa: string | null;
+  dataPrevista: string | null;
+  dataExpedicao: string | null;
+  observacao: string | null;
+  status: "montando" | "expedido";
+  criadoEm: string;
+  pedidoIds: string[];
+};
+
 export type LojaDemo = {
   carrinhos: Record<string, { itens: ItemCarrinhoLoja[]; observacaoGeral: string }>;
   pedidos: PedidoLoja[];
   convites: ConviteLoja[];
   sequencia: number;
+  sequenciaRomaneio: number;
   produtos: ProdutoDemo[];
   precosNegociados: PrecoNegociado[];
   clientes: ClienteLoja[];
+  romaneios: RomaneioLoja[];
 };
 
 const CAMINHO_LOJA = path.join(process.cwd(), ".data", "demo-loja.json");
@@ -203,9 +219,11 @@ function lojaVazia(): LojaDemo {
       },
     ],
     sequencia: 1,
+    sequenciaRomaneio: 1,
     produtos,
     precosNegociados: precosNegociadosIniciais(produtos),
     clientes: clientesIniciais(),
+    romaneios: [],
   };
 }
 
@@ -221,6 +239,12 @@ function completarLoja(loja: LojaDemo): LojaDemo {
   }
   if (!loja.pedidos) {
     loja.pedidos = [];
+  }
+  if (!loja.romaneios) {
+    loja.romaneios = [];
+  }
+  if (!loja.sequenciaRomaneio) {
+    loja.sequenciaRomaneio = 1;
   }
   for (const pedido of loja.pedidos) {
     pedido.motivoAjuste = pedido.motivoAjuste ?? null;

@@ -81,7 +81,8 @@ body {
     background: white;
   }
 
-  .ficha-erp {
+  .ficha-erp,
+  .romaneio-impressao {
     box-shadow: none;
     padding: 0;
   }
