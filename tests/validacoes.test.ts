@@ -6,7 +6,7 @@ import {
   produtoPortalSchema,
   produtoPublicacaoSchema,
   quantidadeSchema,
-  romaneioEmissaoSchema,
+  romaneioCriacaoSchema,
 } from "@/lib/validacoes";
 import { quantidadeEhMultiplo } from "@/lib/validacoes/quantidade";
 
@@ -122,12 +122,21 @@ describe("validação de recusa, convite, produto e romaneio", () => {
     expect(produto).not.toHaveProperty("precoCusto");
   });
 
-  it("romaneio exige itens com volumes", () => {
+  it("romaneio exige nome da carga e pelo menos um pedido", () => {
     expect(
-      romaneioEmissaoSchema.safeParse({
-        cargaId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001",
-        itens: [],
+      romaneioCriacaoSchema.safeParse({
+        nomeCarga: "",
+        pedidoIds: [],
       }).success,
     ).toBe(false);
+
+    expect(
+      romaneioCriacaoSchema.safeParse({
+        nomeCarga: "Carga fictícia Sul",
+        motorista: "Motorista Teste",
+        placa: "TST1A23",
+        pedidoIds: ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbb001"],
+      }).success,
+    ).toBe(true);
   });
 });

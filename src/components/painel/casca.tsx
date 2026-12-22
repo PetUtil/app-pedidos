@@ -13,6 +13,7 @@ type SessaoResposta = {
 const LINKS = [
   { href: "/painel", rotulo: "Fila de pedidos" },
   { href: "/painel/producao", rotulo: "Produção" },
+  { href: "/painel/romaneios", rotulo: "Romaneios" },
   { href: "/painel/catalogo", rotulo: "Catálogo" },
   { href: "/painel/clientes", rotulo: "Clientes e preços" },
 ];

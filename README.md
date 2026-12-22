@@ -5,7 +5,7 @@ Sistema com duas áreas no mesmo projeto:
 - `/portal`: área do cliente B2B (acesso somente por convite)
 - `/painel`: área interna da equipe
 
-Esta entrega é a **Parte 4**: painel de produção e separação, checklist com volumes e acompanhamento de status no portal do cliente.
+Esta entrega é a **Parte 5**: romaneio por carga/transporte, impressão para a doca e expedição em lote.
 
 Todo pedido nasce no portal. Não há WhatsApp, canal secundário nem integração com o ERP Ferrari. O lançamento no ERP continua manual, fora do app.
 
@@ -38,6 +38,8 @@ Sem chaves reais do Supabase, o sistema entra em **modo de demonstração** com 
 
 A fila de produção fica em `/painel/producao`. Ela mostra os pedidos aprovados na ordem urgente → alta → normal. Ao expedir e iniciar a separação, o status do cliente em `/portal/pedidos` muda na hora para **Em produção e separação**. O cliente não vê prioridade interna, observação interna, checklist nem dados do ERP.
 
+Os romaneios ficam em `/painel/romaneios`. A produção e o dono agrupam pedidos já separados em uma carga (`ROM-0001`), conferem o resumo por produto e expedem para transporte. O financeiro consulta e imprime. Ao expedir a carga, cada pedido passa a **Expedido para transporte** no portal, sem mostrar transportadora, motorista, placa nem dados de outro cliente.
+
 Contas de teste do portal:
 
 - `contato.alfa@exemplo.teste` / `Teste@1234`
@@ -66,6 +68,7 @@ Contas de teste do portal:
    - `20261221190000_precos_rls.sql`
    - `20261221200000_painel_parte3.sql`
    - `20261221210000_producao_parte4.sql`
+   - `20261222120000_romaneios_parte5.sql`
 4. Se quiser dados de teste, execute `supabase/seed.sql`. São só nomes e preços fictícios.
 
 Com a CLI do Supabase, no diretório do projeto:
